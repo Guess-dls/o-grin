@@ -28,3 +28,18 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+
+## Settings architecture
+- Settings categories render through `/settings/$section` with a shared catalog and controls to keep navigation and styling consistent.
+- User preferences use owner-only rows, atomic patch RPCs, account-scoped browser caches, and realtime updates; never substitute browser storage for authorization.
+- Private avatar paths are resolved with short-lived signed URLs and storage audience policies, never public buckets.
+- Restored archives are private read-only copies and never impersonate senders or recreate original chat messages.
+- Unsupported services remain noninteractive with their dependency explained; do not ship placebo switches.
+- MFA challenges gate authenticated UI; privileged account deletion is authenticated and double-confirmed.
+- Full profile reads are owner/contact-scoped; new-contact discovery uses the bounded, MFA-checked identity-only search RPC to avoid exposing the full profile directory.
+
+## PWA architecture
+- Generate the app worker with vite-plugin-pwa; only pwa-registration may register it, refusing dev, preview, iframe, insecure contexts and the sw=off kill switch to prevent stale previews.
+- Cache public offline UI, icons, same-origin hashed assets and NetworkFirst public shells only for the client-rendered chats/Grins routes; never persist personalized HTML, APIs or OAuth. Authenticated chat/Grin snapshots and media may live only in account-scoped IndexedDB for offline reading, never Cache Storage, and must be cleared on logout.
+- Mark installation only on appinstalled or standalone launch; defer automatic offers for seven days after dismissal and use manual Safari instructions on iOS because browsers control installation.

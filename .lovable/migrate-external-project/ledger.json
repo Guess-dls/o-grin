@@ -1,0 +1,6 @@
+[{"capability":"code","source":"archive","outcome":"migrate","status":"done"},
+{"capability":"schema","source":"drizzle migrations","outcome":"migrate","status":"done"},
+{"capability":"storage buckets","source":"attachments/grins/avatars","outcome":"migrate","status":"done","next_action":"file bytes not in archive"},
+{"capability":"records","source":"old Lovable Cloud","outcome":"migrate","status":"pending","next_action":"request CSV export"},
+{"capability":"auth users","source":"old Lovable Cloud","outcome":"migrate","status":"pending","next_action":"request user export"},
+{"capability":"AI translation","source":"Lovable AI","outcome":"preserve","status":"unverified"}]
