@@ -15,6 +15,13 @@
       "when": 1794906353610,
       "tag": "0001_ogrin_chat_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795508288082,
+      "tag": "0002_verify_imported_schema",
+      "breakpoints": true
     }
   ]
 }

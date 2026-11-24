@@ -14,13 +14,685 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      account_details: {
+        Row: {
+          bio: string
+          first_name: string
+          last_name: string
+          phone: string
+          user_id: string
+        }
+        Insert: {
+          bio?: string
+          first_name?: string
+          last_name?: string
+          phone?: string
+          user_id: string
+        }
+        Update: {
+          bio?: string
+          first_name?: string
+          last_name?: string
+          phone?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_details_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conversation_members: {
+        Row: {
+          conversation_id: string
+          is_admin: boolean
+          last_read_at: string
+          user_id: string
+        }
+        Insert: {
+          conversation_id: string
+          is_admin?: boolean
+          last_read_at?: string
+          user_id: string
+        }
+        Update: {
+          conversation_id?: string
+          is_admin?: boolean
+          last_read_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversation_members_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversation_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conversation_preferences: {
+        Row: {
+          archived: boolean
+          conversation_id: string
+          muted: boolean
+          pinned: boolean
+          user_id: string
+        }
+        Insert: {
+          archived?: boolean
+          conversation_id: string
+          muted?: boolean
+          pinned?: boolean
+          user_id: string
+        }
+        Update: {
+          archived?: boolean
+          conversation_id?: string
+          muted?: boolean
+          pinned?: boolean
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversation_preferences_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversation_preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conversations: {
+        Row: {
+          created_at: string
+          disappear_seconds: number
+          id: string
+          is_group: boolean
+          last_message_at: string
+          messages_locked: boolean
+        }
+        Insert: {
+          created_at?: string
+          disappear_seconds?: number
+          id?: string
+          is_group?: boolean
+          last_message_at?: string
+          messages_locked?: boolean
+        }
+        Update: {
+          created_at?: string
+          disappear_seconds?: number
+          id?: string
+          is_group?: boolean
+          last_message_at?: string
+          messages_locked?: boolean
+        }
+        Relationships: []
+      }
+      daily_grins: {
+        Row: {
+          author_id: string
+          bg: string
+          body: string
+          created_at: string
+          expires_at: string
+          id: string
+          kind: string
+          media_path: string | null
+          text_color: string
+        }
+        Insert: {
+          author_id: string
+          bg?: string
+          body?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          kind: string
+          media_path?: string | null
+          text_color?: string
+        }
+        Update: {
+          author_id?: string
+          bg?: string
+          body?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          kind?: string
+          media_path?: string | null
+          text_color?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_grins_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      grin_privacy: {
+        Row: {
+          mode: string
+          updated_at: string
+          user_id: string
+          user_ids: string[]
+        }
+        Insert: {
+          mode?: string
+          updated_at?: string
+          user_id: string
+          user_ids?: string[]
+        }
+        Update: {
+          mode?: string
+          updated_at?: string
+          user_id?: string
+          user_ids?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grin_privacy_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      grin_reactions: {
+        Row: {
+          created_at: string
+          emoji: string
+          grin_id: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          emoji: string
+          grin_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          emoji?: string
+          grin_id?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grin_reactions_grin_id_fkey"
+            columns: ["grin_id"]
+            isOneToOne: false
+            referencedRelation: "daily_grins"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "grin_reactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      grin_views: {
+        Row: {
+          grin_id: string
+          viewed_at: string
+          viewer_id: string
+        }
+        Insert: {
+          grin_id: string
+          viewed_at?: string
+          viewer_id: string
+        }
+        Update: {
+          grin_id?: string
+          viewed_at?: string
+          viewer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grin_views_grin_id_fkey"
+            columns: ["grin_id"]
+            isOneToOne: false
+            referencedRelation: "daily_grins"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "grin_views_viewer_id_fkey"
+            columns: ["viewer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      message_hidden: {
+        Row: {
+          hidden_at: string
+          message_id: string
+          user_id: string
+        }
+        Insert: {
+          hidden_at?: string
+          message_id: string
+          user_id: string
+        }
+        Update: {
+          hidden_at?: string
+          message_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_hidden_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "message_hidden_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      message_reactions: {
+        Row: {
+          created_at: string
+          emoji: string
+          message_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          emoji: string
+          message_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          emoji?: string
+          message_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_reactions_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      message_views: {
+        Row: {
+          message_id: string
+          user_id: string
+          viewed_at: string
+        }
+        Insert: {
+          message_id: string
+          user_id: string
+          viewed_at?: string
+        }
+        Update: {
+          message_id?: string
+          user_id?: string
+          viewed_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_views_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "message_views_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          attachment_kind: string | null
+          attachment_name: string | null
+          attachment_path: string | null
+          attachment_size: number | null
+          body: string
+          client_id: string
+          conversation_id: string
+          created_at: string
+          deleted_at: string | null
+          expires_at: string | null
+          id: string
+          kind: string
+          sender_id: string
+          view_once: boolean
+        }
+        Insert: {
+          attachment_kind?: string | null
+          attachment_name?: string | null
+          attachment_path?: string | null
+          attachment_size?: number | null
+          body?: string
+          client_id: string
+          conversation_id: string
+          created_at?: string
+          deleted_at?: string | null
+          expires_at?: string | null
+          id?: string
+          kind?: string
+          sender_id: string
+          view_once?: boolean
+        }
+        Update: {
+          attachment_kind?: string | null
+          attachment_name?: string | null
+          attachment_path?: string | null
+          attachment_size?: number | null
+          body?: string
+          client_id?: string
+          conversation_id?: string
+          created_at?: string
+          deleted_at?: string | null
+          expires_at?: string | null
+          id?: string
+          kind?: string
+          sender_id?: string
+          view_once?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      personal_archives: {
+        Row: {
+          archive: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          archive: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          archive?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "personal_archives_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string
+          id: string
+          username: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string
+          id: string
+          username: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string
+          id?: string
+          username?: string
+        }
+        Relationships: []
+      }
+      support_requests: {
+        Row: {
+          created_at: string
+          details: string
+          id: string
+          subject: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          details: string
+          id?: string
+          subject: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          details?: string
+          id?: string
+          subject?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_blocks: {
+        Row: {
+          blocked_id: string
+          blocker_id: string
+          created_at: string
+        }
+        Insert: {
+          blocked_id: string
+          blocker_id: string
+          created_at?: string
+        }
+        Update: {
+          blocked_id?: string
+          blocker_id?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_blocks_blocked_id_fkey"
+            columns: ["blocked_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_blocks_blocker_id_fkey"
+            columns: ["blocker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_preferences: {
+        Row: {
+          preferences: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          preferences?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          preferences?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_reports: {
+        Row: {
+          conversation_id: string | null
+          created_at: string
+          details: string
+          id: string
+          reason: string
+          reported_id: string
+          reporter_id: string
+        }
+        Insert: {
+          conversation_id?: string | null
+          created_at?: string
+          details?: string
+          id?: string
+          reason: string
+          reported_id: string
+          reporter_id: string
+        }
+        Update: {
+          conversation_id?: string | null
+          created_at?: string
+          details?: string
+          id?: string
+          reason?: string
+          reported_id?: string
+          reporter_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_reports_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_reports_reported_id_fkey"
+            columns: ["reported_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      can_read_attachment: { Args: { _path: string }; Returns: boolean }
+      can_view_grin: {
+        Args: { _grin: string; _viewer: string }
+        Returns: boolean
+      }
+      can_view_profile_field: {
+        Args: { _field: string; _owner: string }
+        Returns: boolean
+      }
+      delete_message_for_everyone: {
+        Args: { _msg: string }
+        Returns: undefined
+      }
+      hide_message_for_me: { Args: { _msg: string }; Returns: undefined }
+      is_blocked_in: {
+        Args: { _conv: string; _user: string }
+        Returns: boolean
+      }
+      is_contact: { Args: { _a: string; _b: string }; Returns: boolean }
+      is_member: { Args: { _conv: string; _user: string }; Returns: boolean }
+      profile_avatar: { Args: { _owner: string }; Returns: string }
+      save_preferences: { Args: { _patch: Json }; Returns: Json }
+      search_contact_profiles: {
+        Args: { _term: string }
+        Returns: {
+          avatar_url: string
+          display_name: string
+          id: string
+          username: string
+        }[]
+      }
+      set_disappear: {
+        Args: { _conv: string; _secs: number }
+        Returns: undefined
+      }
+      set_messages_locked: {
+        Args: { _conv: string; _locked: boolean }
+        Returns: undefined
+      }
+      settings_assurance_ok: { Args: never; Returns: boolean }
+      start_direct_conversation: { Args: { _other: string }; Returns: string }
     }
     Enums: {
       [_ in never]: never
