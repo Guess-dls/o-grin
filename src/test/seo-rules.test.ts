@@ -16,7 +16,7 @@ describe("SEO public routes", () => {
   it("uses the confirmed official URL for the site and social image", () => {
     expect(SITE_URL).toBe("https://ogrin2.lovable.app");
     expect(new URL(SOCIAL_IMAGE_URL).origin).toBe(SITE_URL);
-    expect(new URL(SOCIAL_IMAGE_URL).pathname).toMatch(/^\/__l5e\/assets-v1\/.+\/ogrin-opengraph\.jpg$/);
+    expect(new URL(SOCIAL_IMAGE_URL).pathname).toMatch(/^\/__l5e\/assets-v1\/.+\/ogrin-opengraph\.(jpg|png)$/);
   });
 
   it("builds a sitemap on the official URL without synthetic modification dates", () => {

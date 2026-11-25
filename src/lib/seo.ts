@@ -1,4 +1,4 @@
-import socialImage from "@/assets/ogrin-opengraph.jpg.asset.json";
+import socialImage from "@/assets/ogrin-opengraph.png.asset.json";
 
 export const SITE_NAME = "O'Grin";
 export const SITE_URL = "https://ogrin2.lovable.app";
