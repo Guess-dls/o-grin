@@ -348,9 +348,9 @@ function Chat({ session }: { session: Session }) {
     }
     if (tr.on) {
       setMsgs((prev) => [...prev, m]);
-      const r = await trFn({ data: { text: body, target: langName(tr.out) } }).catch(() => ({ text: null, error: "x" }));
+      const r = await trFn({ data: { text: body, target: langName(tr.out) } }).catch((e: unknown) => { console.error("translate call failed", e); return { text: null, error: "Traduction impossible" }; });
       if (r.text) { m.body = r.text; patch(m.client_id, { body: r.text }); }
-      else toast.error("Traduction impossible, message envoyé tel quel");
+      else toast.error(`${r.error ?? "Traduction impossible"} — message envoyé tel quel`);
       send(m);
       return;
     }
@@ -514,7 +514,7 @@ const trCache = new Map<string, Promise<{ text: string | null; error: string | n
 function Translated({ id, body, lang, className }: { id: string; body: string; lang: string; className: string }) {
   const fn = useServerFn(translateText);
   const [out, setOut] = useState<string | null>(null);
-  const [err, setErr] = useState(false);
+  const [err, setErr] = useState<string | false>(false);
   const [orig, setOrig] = useState(false);
   useEffect(() => {
     let alive = true;
@@ -522,8 +522,8 @@ function Translated({ id, body, lang, className }: { id: string; body: string; l
     const key = `${id}:${lang}`;
     const target = langName(lang);
     let p = trCache.get(key);
-    if (!p) { p = fn({ data: { text: body, target } }).catch(() => ({ text: null, error: "x" })); trCache.set(key, p); }
-    p.then((r) => { if (!alive) return; if (r.text) setOut(r.text); else { setErr(true); trCache.delete(key); } });
+    if (!p) { p = fn({ data: { text: body, target } }).catch((e: unknown) => { console.error("translate call failed", e); return { text: null, error: "Traduction impossible" }; }); trCache.set(key, p); }
+    p.then((r) => { if (!alive) return; if (r.text) setOut(r.text); else { setErr(r.error ?? "Traduction impossible"); trCache.delete(key); } });
     return () => { alive = false; };
   }, [id, body, lang, fn]);
   const changed = out !== null && out !== body;
@@ -531,6 +531,7 @@ function Translated({ id, body, lang, className }: { id: string; body: string; l
     <div className={className}>
       <p className="whitespace-pre-wrap break-words">{orig || !changed ? body : out}</p>
       {out === null && !err && <span className="text-[11px] opacity-70">Traduction…</span>}
+      {err && <span className="text-[11px] opacity-70">{err}</span>}
       {changed && (
         <button type="button" onClick={() => setOrig((v) => !v)} className="text-[11px] font-medium opacity-70 underline">
           {orig ? "Voir la traduction" : "Traduit · voir l'original"}
