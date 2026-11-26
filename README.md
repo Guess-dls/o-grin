@@ -14,6 +14,12 @@ Continue developing this project in the [Lovable editor](https://lovable.dev/pro
 - **Stay in sync**: every change made in Lovable is committed straight to this repository.
 - **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
+## Lien de validation des inscriptions
+
+Les e-mails de confirmation renvoient par défaut vers `https://ogrin.mity.rest/`.
+Pour choisir une autre adresse, définir la variable publique `VITE_SIGNUP_REDIRECT_URL`.
+Ajouter également cette adresse, terminée par `/**`, dans **More → Users → Auth settings → Advanced → Redirect URLs**.
+
 ## Development
 
 Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
