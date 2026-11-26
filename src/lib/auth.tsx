@@ -7,20 +7,27 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { clearOfflineUser, OfflineUserProvider, readOfflineSnapshot, writeOfflineSnapshot } from "@/lib/offline-store";
 
+// Browser-only cache so moving between screens doesn't flash the splash screen again.
+let knownSession: Session | null | undefined;
+const verifiedUsers = new Set<string>();
+
 export function useSession() {
-  const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [session, setSession] = useState<Session | null>(() => knownSession ?? null);
+  const [loading, setLoading] = useState(() => knownSession === undefined);
   useEffect(() => {
     let previousUser = "";
     const { data } = supabase.auth.onAuthStateChange((_e, s) => {
       if (previousUser && previousUser !== (s?.user.id ?? "")) void clearOfflineUser(previousUser).catch(() => {});
       previousUser = s?.user.id ?? "";
+      if (!s) verifiedUsers.clear();
+      knownSession = s;
       setSession(s);
       setLoading(false);
     });
     supabase.auth.getSession().then(({ data }) => {
       if (previousUser && previousUser !== (data.session?.user.id ?? "")) void clearOfflineUser(previousUser).catch(() => {});
       previousUser = data.session?.user.id ?? "";
+      knownSession = data.session;
       setSession(data.session);
       setLoading(false);
     });
@@ -121,7 +128,7 @@ type OfflineGate = { passed: boolean; expiresAt: number };
 
 function TwoStepGate({ session, children }: { session: Session; children: ReactNode }) {
   const [factor, setFactor] = useState<string | null>(null);
-  const [checking, setChecking] = useState(true);
+  const [checking, setChecking] = useState(() => !verifiedUsers.has(session.user.id));
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -146,12 +153,14 @@ function TwoStepGate({ session, children }: { session: Session; children: ReactN
       await writeOfflineSnapshot<OfflineGate>(userId, "mfa-gate", { passed: !needsFactor, expiresAt }).catch(() => {});
       if (!alive) return;
       if (needsFactor) {
+        verifiedUsers.delete(userId);
+        setChecking(true);
         const r = await supabase.auth.mfa.listFactors();
         if (!alive) return;
         const f = r.data?.totp.find((x) => x.status === "verified");
         if (f) setFactor(f.id);
         else setError(true);
-      }
+      } else verifiedUsers.add(userId);
       setChecking(false);
     }
     void check();
@@ -172,6 +181,7 @@ function TwoStepGate({ session, children }: { session: Session; children: ReactN
     } else {
       const expiresAt = session.expires_at ? session.expires_at * 1000 : Date.now() + 12 * 60 * 60 * 1000;
       await writeOfflineSnapshot<OfflineGate>(session.user.id, "mfa-gate", { passed: true, expiresAt }).catch(() => {});
+      verifiedUsers.add(session.user.id);
       setFactor(null);
     }
   }
