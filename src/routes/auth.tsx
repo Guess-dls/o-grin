@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 
 import logo from "@/assets/logo-fond-transparent.png";
-import authIllustration from "@/assets/auth-illustration.png";
+import authIllustration from "@/assets/logo-fond-transparent.png";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
