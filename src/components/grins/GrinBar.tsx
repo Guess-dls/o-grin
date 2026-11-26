@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Plus, SlidersHorizontal, Megaphone, ChevronRight } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -87,40 +86,32 @@ export function GrinBar({
   return (
     <section
       aria-label="Grin du jour"
-      className="relative mb-5 overflow-hidden rounded-3xl border border-border/60 bg-card shadow-sm"
+      className="relative mb-3 overflow-hidden rounded-2xl border border-border/50 bg-card"
     >
-      {/* Header */}
-      <div className="flex items-center justify-between px-4 pb-3 pt-4">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-            <Megaphone className="h-5 w-5" />
+      {/* En-tête compact */}
+      <div className="flex items-center justify-between px-3 pt-3 pb-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <Megaphone className="h-4 w-4" />
           </div>
 
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h2 className="font-display text-base font-bold tracking-tight">
-                Grin du jour
-              </h2>
+          <h2 className="text-sm font-bold tracking-tight">
+            Grin du jour
+          </h2>
 
-              {newCount > 0 && (
-                <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">
-                  {newCount} nouveau{newCount > 1 ? "x" : ""}
-                </span>
-              )}
-            </div>
-
-            <p className="text-[11px] text-muted-foreground">
-              Les moments de tes contacts
-            </p>
-          </div>
+          {newCount > 0 && (
+            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+              {newCount} nouveau{newCount > 1 ? "x" : ""}
+            </span>
+          )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-0.5">
           <Link
             to="/grins"
             aria-label="Voir tous les Grins"
             title="Voir tous les Grins"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-primary transition-colors hover:bg-primary/10"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-primary transition-colors hover:bg-primary/10"
           >
             <ChevronRight className="h-4 w-4" />
           </Link>
@@ -128,17 +119,19 @@ export function GrinBar({
           <button
             onClick={() => setPrivacy(true)}
             aria-label="Confidentialité des Grins"
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            title="Confidentialité"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
           >
             <SlidersHorizontal className="h-4 w-4" />
           </button>
         </div>
       </div>
 
-      {/* Stories */}
-      <div className="flex gap-4 overflow-x-auto px-4 pb-4 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {/* My Grin */}
-        <div className="flex w-[70px] shrink-0 flex-col items-center gap-2">
+      {/* Liste horizontale compacte */}
+      <div className="flex gap-3 overflow-x-auto px-3 pb-3 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+
+        {/* Mon Grin */}
+        <div className="flex w-[58px] shrink-0 flex-col items-center gap-1.5">
           <div className="relative">
             <button
               onClick={() =>
@@ -151,7 +144,7 @@ export function GrinBar({
                 <UserAvatar
                   name={myProfile?.display_name ?? "Moi"}
                   url={myProfile?.avatar_url}
-                  size={58}
+                  size={48}
                 />
               </Ring>
             </button>
@@ -159,36 +152,36 @@ export function GrinBar({
             <button
               onClick={goCompose}
               aria-label="Publier un Grin"
-              className="absolute -bottom-0.5 -right-0.5 flex h-7 w-7 items-center justify-center rounded-full border-[3px] border-card bg-primary text-primary-foreground shadow-md transition-transform hover:scale-110 active:scale-90"
+              className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-card bg-primary text-primary-foreground shadow-sm transition-transform hover:scale-110 active:scale-90"
             >
-              <Plus className="h-3.5 w-3.5" strokeWidth={3} />
+              <Plus className="h-3 w-3" strokeWidth={3} />
             </button>
           </div>
 
-          <span className="w-full truncate text-center text-[11px] font-semibold">
+          <span className="w-full truncate text-center text-[10px] font-semibold">
             Mon Grin
           </span>
         </div>
 
-        {/* Contacts */}
+        {/* Grins des contacts */}
         {others.map(({ g, i }) => (
           <button
             key={g.author.id}
             onClick={() => setOpen(i)}
-            className="group flex w-[70px] shrink-0 flex-col items-center gap-2 animate-in fade-in zoom-in-95"
+            className="group flex w-[58px] shrink-0 flex-col items-center gap-1.5 animate-in fade-in zoom-in-95"
           >
             <div className="transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
               <Ring active seen={!g.unseen}>
                 <UserAvatar
                   name={g.author.display_name}
                   url={g.author.avatar_url}
-                  size={58}
+                  size={48}
                 />
               </Ring>
             </div>
 
             <span
-              className={`w-full truncate text-center text-[11px] ${
+              className={`w-full truncate text-center text-[10px] ${
                 g.unseen
                   ? "font-bold text-foreground"
                   : "font-medium text-muted-foreground"
@@ -199,18 +192,20 @@ export function GrinBar({
           </button>
         ))}
 
+        {/* Aucun contact */}
         {others.length === 0 && (
           <button
             onClick={goCompose}
             aria-label="Partage ton premier moment"
             title="Partage ton premier moment"
-            className="flex min-w-[72px] items-center justify-center rounded-2xl border border-dashed border-border px-3 py-5 transition-colors hover:border-primary/50 hover:bg-primary/5"
+            className="flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-full border border-dashed border-border text-primary transition-colors hover:border-primary/50 hover:bg-primary/5"
           >
-            <Megaphone className="h-5 w-5 text-primary" />
+            <Plus className="h-5 w-5" />
           </button>
         )}
       </div>
 
+      {/* Visionneuse */}
       {open !== null && groups[open] && (
         <GrinViewer
           me={me}
@@ -224,6 +219,7 @@ export function GrinBar({
         />
       )}
 
+      {/* Confidentialité */}
       {privacy && (
         <GrinPrivacy
           me={me}
