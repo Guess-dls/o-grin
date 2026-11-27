@@ -454,6 +454,39 @@ export type Database = {
           },
         ]
       }
+      notification_reads: {
+        Row: {
+          conversation_id: string
+          read_at: string
+          user_id: string
+        }
+        Insert: {
+          conversation_id: string
+          read_at?: string
+          user_id: string
+        }
+        Update: {
+          conversation_id?: string
+          read_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_reads_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notification_reads_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       personal_archives: {
         Row: {
           archive: Json
@@ -503,6 +536,83 @@ export type Database = {
           username?: string
         }
         Relationships: []
+      }
+      push_deliveries: {
+        Row: {
+          attempts: number
+          available_at: string
+          delivered_at: string | null
+          id: string
+          message_id: string
+          subscription_id: string
+        }
+        Insert: {
+          attempts?: number
+          available_at?: string
+          delivered_at?: string | null
+          id?: string
+          message_id: string
+          subscription_id: string
+        }
+        Update: {
+          attempts?: number
+          available_at?: string
+          delivered_at?: string | null
+          id?: string
+          message_id?: string
+          subscription_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_deliveries_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "push_deliveries_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "push_subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       support_requests: {
         Row: {
@@ -661,6 +771,21 @@ export type Database = {
         Args: { _field: string; _owner: string }
         Returns: boolean
       }
+      claim_push_deliveries: {
+        Args: never
+        Returns: {
+          auth: string
+          body: string
+          conversation_id: string
+          delivery_id: string
+          endpoint: string
+          p256dh: string
+          previews: boolean
+          sound: boolean
+          subscription_id: string
+          vibration: boolean
+        }[]
+      }
       delete_message_for_everyone: {
         Args: { _msg: string }
         Returns: undefined
@@ -672,6 +797,17 @@ export type Database = {
       }
       is_contact: { Args: { _a: string; _b: string }; Returns: boolean }
       is_member: { Args: { _conv: string; _user: string }; Returns: boolean }
+      mark_notifications_read: {
+        Args: { _conversation: string }
+        Returns: undefined
+      }
+      notification_unread_counts: {
+        Args: never
+        Returns: {
+          conversation_id: string
+          unread_count: number
+        }[]
+      }
       profile_avatar: { Args: { _owner: string }; Returns: string }
       save_preferences: { Args: { _patch: Json }; Returns: Json }
       search_contact_profiles: {

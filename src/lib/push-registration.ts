@@ -1,0 +1,40 @@
+// Messaging worker has a distinct scope and never handles navigation or caches.
+export async function messagingRegistration() {
+  return navigator.serviceWorker.getRegistration(new URL("/push/", location.origin).href);
+}
+
+export function pushAvailability() {
+  if (!window.isSecureContext || !("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+    return "Sur iPhone, ajoutez O’Grin à l’écran d’accueil puis ouvrez-le depuis son icône. Sur les autres appareils, utilisez un navigateur compatible.";
+  }
+  if (window.self !== window.top) return "Ouvrez l’application dans un onglet séparé pour activer les notifications.";
+  return null;
+}
+
+export async function subscribeToPush(publicKey: string) {
+  const reason = pushAvailability();
+  if (reason) throw new Error(reason);
+  // This worker intentionally does not use the offline worker's preview guards.
+  const registration = await navigator.serviceWorker.register("/push/worker.js", { scope: "/push/" });
+  if (!registration.active) await new Promise<void>((resolve, reject) => {
+    const worker = registration.installing ?? registration.waiting;
+    if (!worker) { reject(new Error("Notifications indisponibles")); return; }
+    const timer = window.setTimeout(() => reject(new Error("Activation des notifications trop longue")), 10000);
+    worker.addEventListener("statechange", () => {
+      if (worker.state === "activated") { clearTimeout(timer); resolve(); }
+      if (worker.state === "redundant") { clearTimeout(timer); reject(new Error("Notifications indisponibles")); }
+    });
+  });
+  const bytes = Uint8Array.from(atob(publicKey.replaceAll("-", "+").replaceAll("_", "/")), (c) => c.charCodeAt(0));
+  return await registration.pushManager.getSubscription()
+    ?? await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
+}
+
+export async function clearDevicePush() {
+  if (!("serviceWorker" in navigator)) return;
+  const registration = await messagingRegistration();
+  registration?.active?.postMessage({ type: "CLEAR_NOTIFICATIONS" });
+  const subscription = await registration?.pushManager.getSubscription();
+  await subscription?.unsubscribe();
+  if ("clearAppBadge" in navigator) await navigator.clearAppBadge().catch(() => {});
+}

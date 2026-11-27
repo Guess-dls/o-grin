@@ -20,6 +20,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ChatIdRouteImport } from './routes/chat.$id'
 import { Route as SettingsIndexRouteImport } from './routes/settings.index'
 import { Route as SettingsSectionRouteImport } from './routes/settings.$section'
+import { Route as ApiPublicJobsMessagePushRouteImport } from './routes/api/public/jobs/message-push'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -76,6 +77,12 @@ const SettingsSectionRoute = SettingsSectionRouteImport.update({
   path: '/$section',
   getParentRoute: () => SettingsRoute,
 } as any)
+const ApiPublicJobsMessagePushRoute =
+  ApiPublicJobsMessagePushRouteImport.update({
+    id: '/api/public/jobs/message-push',
+    path: '/api/public/jobs/message-push',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -89,6 +96,7 @@ export interface FileRoutesByFullPath {
   '/chat/$id': typeof ChatIdRoute
   '/settings/$section': typeof SettingsSectionRoute
   '/settings/': typeof SettingsIndexRoute
+  '/api/public/jobs/message-push': typeof ApiPublicJobsMessagePushRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -101,6 +109,7 @@ export interface FileRoutesByTo {
   '/chat/$id': typeof ChatIdRoute
   '/settings/$section': typeof SettingsSectionRoute
   '/settings': typeof SettingsIndexRoute
+  '/api/public/jobs/message-push': typeof ApiPublicJobsMessagePushRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -115,6 +124,7 @@ export interface FileRoutesById {
   '/chat/$id': typeof ChatIdRoute
   '/settings/$section': typeof SettingsSectionRoute
   '/settings/': typeof SettingsIndexRoute
+  '/api/public/jobs/message-push': typeof ApiPublicJobsMessagePushRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -130,6 +140,7 @@ export interface FileRouteTypes {
     | '/chat/$id'
     | '/settings/$section'
     | '/settings/'
+    | '/api/public/jobs/message-push'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -142,6 +153,7 @@ export interface FileRouteTypes {
     | '/chat/$id'
     | '/settings/$section'
     | '/settings'
+    | '/api/public/jobs/message-push'
   id:
     | '__root__'
     | '/'
@@ -155,6 +167,7 @@ export interface FileRouteTypes {
     | '/chat/$id'
     | '/settings/$section'
     | '/settings/'
+    | '/api/public/jobs/message-push'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -167,6 +180,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRouteWithChildren
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ChatIdRoute: typeof ChatIdRoute
+  ApiPublicJobsMessagePushRoute: typeof ApiPublicJobsMessagePushRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -248,6 +262,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsSectionRouteImport
       parentRoute: typeof SettingsRoute
     }
+    '/api/public/jobs/message-push': {
+      id: '/api/public/jobs/message-push'
+      path: '/api/public/jobs/message-push'
+      fullPath: '/api/public/jobs/message-push'
+      preLoaderRoute: typeof ApiPublicJobsMessagePushRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -275,6 +296,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRouteWithChildren,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ChatIdRoute: ChatIdRoute,
+  ApiPublicJobsMessagePushRoute: ApiPublicJobsMessagePushRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

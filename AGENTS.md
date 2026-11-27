@@ -43,3 +43,9 @@ use the editor.
 - Generate the app worker with vite-plugin-pwa; only pwa-registration may register it, refusing dev, preview, iframe, insecure contexts and the sw=off kill switch to prevent stale previews.
 - Cache public offline UI, icons, same-origin hashed assets and NetworkFirst public shells only for the client-rendered chats/Grins routes; never persist personalized HTML, APIs or OAuth. Authenticated chat/Grin snapshots and media may live only in account-scoped IndexedDB for offline reading, never Cache Storage, and must be cleared on logout.
 - Mark installation only on appinstalled or standalone launch; defer automatic offers for seven days after dismissal and use manual Safari instructions on iOS because browsers control installation.
+
+## Messaging notifications
+- Keep the dedicated messaging worker cache-free and scoped separately from the offline app worker so push does not change preview caching behavior.
+- Store push subscriptions owner-only, enqueue deliveries in a database trigger, and process them through a managed authenticated callback so every message source (including offline replay) is covered.
+- Compute unread counts in an owner-scoped database RPC, excluding outgoing, hidden, deleted, expired and system messages; share the result across navigation and conversation badges.
+- Derive VAPID keys from the managed signing seed only inside server handlers; never expose the private key or arbitrary push destinations.

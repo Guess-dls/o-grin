@@ -16,7 +16,7 @@
 
 ## Non livrable sans services ou travail complémentaire
 - [ ] Appels audio/vidéo, historique et sonneries : service d’appels, signalisation et TURN absents.
-- [ ] Notifications application fermée : service push et worker de messagerie absents (le worker PWA ne fournit pas de push).
+- [ ] Notifications application fermée : abonnements privés, envois sécurisés et validation après publication.
 - [ ] Conditions et politique : documents officiels et identité du responsable à fournir.
 - [ ] PIN/biométrie, sessions individuelles, multi-comptes, suspension temporaire, édition et épinglage de messages, compression et transcription : implémentations supplémentaires non réalisées, options marquées indisponibles.
 
@@ -34,6 +34,7 @@
 - [x] Sitemap et carte servis en HTTP 200, métadonnées relues et 30 tests réussis ; correction du diagnostic enregistrée.
 
 ## Transformation PWA
+- [ ] Compteurs exacts de messages non lus dans les discussions, la navigation et l’icône installée.
 - [x] Manifest, icônes officielles, lancement autonome et écran de démarrage.
 - [x] Fenêtre d’installation automatique, instructions iPhone et report de sept jours.
 - [x] Rouvrir les pages chats et Grins sans réseau depuis une enveloppe publique non personnalisée.
