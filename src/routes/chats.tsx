@@ -25,6 +25,8 @@ import { GrinBar } from "@/components/grins/GrinBar";
 import { BottomNav } from "@/components/BottomNav";
 import logo from "@/assets/logo-fond-transparent.png";
 import { readOfflineSnapshot, writeOfflineSnapshot } from "@/lib/offline-store";
+import { useUnreadNotifications } from "@/lib/notifications";
+import { badgeLabel } from "@/lib/notification-policy";
 
 export const Route = createFileRoute("/chats")({
 ssr: false,
@@ -62,6 +64,7 @@ pinned: boolean;
 
 function Chats({ session }: { session: Session }) {
 const me = session.user.id;
+const { counts } = useUnreadNotifications();
 const navigate = useNavigate();
 
 const [rows, setRows] = useState<Row[] | null>(null);
@@ -242,7 +245,7 @@ return (
   );  
 });
 
-const unreadCount = shown.filter((row) => row.unread).length;
+const unreadCount = shown.reduce((sum, row) => sum + (counts[row.id] ?? Number(row.unread)), 0);
 
 return (
 <main className="mx-auto flex min-h-dvh max-w-2xl flex-col overflow-hidden bg-background text-foreground">
@@ -391,7 +394,7 @@ className="h-10 w-10 rounded-xl object-cover shadow-lg"
 
       {unreadCount > 0 && (  
         <span className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary">  
-          {unreadCount} non lu{unreadCount > 1 ? "s" : ""}  
+          {unreadCount} message{unreadCount > 1 ? "s" : ""} non lu{unreadCount > 1 ? "s" : ""}  
         </span>  
       )}  
     </div>  
@@ -442,7 +445,7 @@ className="h-10 w-10 rounded-xl object-cover shadow-lg"
             to="/chat/$id"  
             params={{ id: row.id }}  
             className={`group flex items-center gap-3 rounded-2xl border px-3 py-3 transition-all ${  
-              row.unread  
+              (counts[row.id] ?? Number(row.unread)) > 0  
                 ? "border-primary/15 bg-primary/[0.045] hover:bg-primary/[0.08]"  
                 : "border-transparent hover:border-foreground/[0.05] hover:bg-foreground/[0.035]"  
             }`}  
@@ -453,8 +456,8 @@ className="h-10 w-10 rounded-xl object-cover shadow-lg"
                 url={row.other?.avatar_url}  
                 size={52}  
               />  
-              {row.unread && (  
-                <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-background bg-primary" />  
+              {(counts[row.id] ?? Number(row.unread)) > 0 && (  
+                <span aria-label={`${counts[row.id] ?? 1} messages non lus`} className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-background bg-primary px-1 text-[10px] font-bold text-primary-foreground">{badgeLabel(counts[row.id] ?? 1)}</span>  
               )}  
             </div>  
 
@@ -462,7 +465,7 @@ className="h-10 w-10 rounded-xl object-cover shadow-lg"
               <div className="mb-1 flex items-center justify-between gap-2">  
                 <span  
                   className={`truncate text-sm ${  
-                    row.unread  
+                    (counts[row.id] ?? Number(row.unread)) > 0  
                       ? "font-bold text-foreground"  
                       : "font-semibold text-foreground/85"  
                   }`}  
@@ -472,7 +475,7 @@ className="h-10 w-10 rounded-xl object-cover shadow-lg"
 
                 <span  
                   className={`shrink-0 text-[10px] ${  
-                    row.unread  
+                    (counts[row.id] ?? Number(row.unread)) > 0  
                       ? "font-semibold text-primary"  
                       : "text-foreground/30"  
                   }`}  
@@ -484,7 +487,7 @@ className="h-10 w-10 rounded-xl object-cover shadow-lg"
               <div className="flex items-center gap-2">  
                 <span  
                   className={`truncate text-xs ${  
-                    row.unread  
+                    (counts[row.id] ?? Number(row.unread)) > 0  
                       ? "font-medium text-foreground/75"  
                       : "text-foreground/40"  
                   }`}  

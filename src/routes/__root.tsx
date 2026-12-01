@@ -15,6 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { PreferencesProvider } from "@/lib/preferences";
 import { PwaExperience } from "@/components/PwaExperience";
+import { NotificationsProvider } from "@/lib/notifications";
 
 function NotFoundComponent() {
   return (
@@ -132,10 +133,12 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <PreferencesProvider>
+        <NotificationsProvider>
         <PwaExperience>
         <Outlet />
         <Toaster position="top-center" />
         </PwaExperience>
+        </NotificationsProvider>
       </PreferencesProvider>
     </QueryClientProvider>
   );

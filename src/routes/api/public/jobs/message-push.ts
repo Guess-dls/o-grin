@@ -3,6 +3,7 @@ import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
 import { isPushEndpoint, notificationBody } from "@/lib/notification-policy";
 
 export const Route = createFileRoute("/api/public/jobs/message-push")({
+  staticData: { sitemap: false },
   server: { handlers: { POST: async ({ request }) => {
     const failure = await authenticateCronRequest(request);
     if (failure) return failure;

@@ -26,8 +26,23 @@ export async function subscribeToPush(publicKey: string) {
     });
   });
   const bytes = Uint8Array.from(atob(publicKey.replaceAll("-", "+").replaceAll("_", "/")), (c) => c.charCodeAt(0));
-  return await registration.pushManager.getSubscription()
-    ?? await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
+  const existing = await registration.pushManager.getSubscription();
+  if (existing) return existing;
+  let expired = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const pending = registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes });
+  void pending.then((subscription) => { if (expired) void subscription.unsubscribe(); }).catch(() => {});
+  try {
+    return await Promise.race([
+      pending,
+      new Promise<PushSubscription>((_resolve, reject) => {
+        timer = setTimeout(() => {
+          expired = true;
+          reject(new Error("Connexion aux notifications impossible. Réessayez depuis l’application publiée."));
+        }, 15000);
+      }),
+    ]);
+  } finally { if (timer) clearTimeout(timer); }
 }
 
 export async function clearDevicePush() {

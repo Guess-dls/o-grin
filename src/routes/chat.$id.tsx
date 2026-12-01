@@ -13,6 +13,7 @@ import { translateText } from "@/lib/translate.functions";
 import { langLabel, langName, useChatTranslate } from "@/lib/translate-settings";
 import { ConversationSettings } from "@/components/chat/ConversationSettings";
 import { useSettings } from "@/lib/preferences";
+import { markNotificationRead } from "@/lib/notifications";
 import { cacheableMessages, mergeQueuedMessages, pendingTextMessages, readOfflineSnapshot, writeOfflineSnapshot } from "@/lib/offline-store";
 
 export const Route = createFileRoute("/chat/$id")({
@@ -135,8 +136,20 @@ function Chat({ session }: { session: Session }) {
   const sending = useRef(new Set<string>());
 
   const markRead = useCallback(() => {
+    if (document.hidden) return;
+    void markNotificationRead(id);
     supabase.from("conversation_members").update({ last_read_at: new Date().toISOString() }).eq("conversation_id", id).eq("user_id", me).then();
   }, [id, me]);
+
+  useEffect(() => {
+    const visible = () => { if (!document.hidden) markRead(); };
+    document.addEventListener("visibilitychange", visible);
+    window.addEventListener("focus", visible);
+    return () => {
+      document.removeEventListener("visibilitychange", visible);
+      window.removeEventListener("focus", visible);
+    };
+  }, [markRead]);
 
   useEffect(() => {
     let alive = true;

@@ -29,6 +29,13 @@
       "when": 1795763343954,
       "tag": "0003_message_push_and_unread_badges",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796113191142,
+      "tag": "0004_notification_realtime_updates",
+      "breakpoints": true
     }
   ]
 }

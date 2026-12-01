@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { defaultPreferences, preferencesSchema, type Preferences } from "./settings-schema";
+import { messagingRegistration } from "./push-registration";
 
 const CACHE = "ogrin-preferences";
 const EVT = "ogrin-preferences-change";
@@ -184,6 +185,11 @@ function useMessageNotifications(userId: string | null, prefs: Preferences) {
             .maybeSingle();
           const p = ref.current;
           if (!shouldNotify(p, !!data?.muted, document.hidden)) return;
+          // Registered devices receive the server push instead of a duplicate local alert.
+          if ("serviceWorker" in navigator) {
+            const registration = await messagingRegistration().catch(() => undefined);
+            if (await registration?.pushManager.getSubscription()) return;
+          }
           if (typeof Notification !== "undefined" && Notification.permission === "granted")
             new Notification("O'Grin", {
               body: p.previews && m.body ? m.body.slice(0, 120) : "Nouveau message",

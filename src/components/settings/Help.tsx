@@ -42,7 +42,7 @@ export function HelpSettings({ me }: { me: string }) {
           },
           {
             q: "Pourquoi certaines options sont-elles indisponibles ?",
-            a: "Les appels, les notifications application fermée et certains contrôles de sécurité nécessitent des services supplémentaires.",
+            a: "Les appels et certains contrôles de sécurité nécessitent des services supplémentaires. Les notifications application fermée dépendent de votre appareil et de l’autorisation du navigateur.",
           },
         ].map((x) => (
           <details key={x.q} className="p-4">

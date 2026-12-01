@@ -16,7 +16,8 @@
 
 ## Non livrable sans services ou travail complémentaire
 - [ ] Appels audio/vidéo, historique et sonneries : service d’appels, signalisation et TURN absents.
-- [ ] Notifications application fermée : abonnements privés, envois sécurisés et validation après publication.
+- [x] Notifications application fermée : abonnements privés, envoi chiffré et traitement sécurisé chaque minute.
+- [ ] Réception réelle d’une notification application fermée : à valider après publication sur un navigateur compatible ; abonnement non disponible dans le navigateur de test automatisé.
 - [ ] Conditions et politique : documents officiels et identité du responsable à fournir.
 - [ ] PIN/biométrie, sessions individuelles, multi-comptes, suspension temporaire, édition et épinglage de messages, compression et transcription : implémentations supplémentaires non réalisées, options marquées indisponibles.
 
@@ -34,7 +35,7 @@
 - [x] Sitemap et carte servis en HTTP 200, métadonnées relues et 30 tests réussis ; correction du diagnostic enregistrée.
 
 ## Transformation PWA
-- [ ] Compteurs exacts de messages non lus dans les discussions, la navigation et l’icône installée.
+- [x] Compteurs exacts de messages non lus dans les discussions, la navigation et l’icône installée lorsque le navigateur le permet ; deux messages reçus puis badges effacés à la lecture, vérifiés entre deux comptes.
 - [x] Manifest, icônes officielles, lancement autonome et écran de démarrage.
 - [x] Fenêtre d’installation automatique, instructions iPhone et report de sept jours.
 - [x] Rouvrir les pages chats et Grins sans réseau depuis une enveloppe publique non personnalisée.

@@ -40,6 +40,9 @@ import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useSettings, playTone } from "@/lib/preferences";
+import { useServerFn } from "@tanstack/react-start";
+import { getPushPublicKey, savePushSubscription, removePushSubscription } from "@/lib/push.functions";
+import { clearDevicePush, messagingRegistration, pushAvailability, subscribeToPush } from "@/lib/push-registration";
 import { LANGUAGES } from "@/lib/translate-settings";
 import type { Preferences } from "@/lib/settings-schema";
 import { Button } from "@/components/ui/button";
@@ -329,9 +332,44 @@ export function AppearanceSettings() {
 export function NotificationsSettings() {
   const { prefs: p, update } = useSettings();
   const [permission, setPermission] = useState("default");
+  const [pushEnabled, setPushEnabled] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
+  const [pushReason, setPushReason] = useState<string | null>(null);
+  const publicKey = useServerFn(getPushPublicKey);
+  const saveSubscription = useServerFn(savePushSubscription);
+  const removeSubscription = useServerFn(removePushSubscription);
   useEffect(() => {
     setPermission(typeof Notification === "undefined" ? "unsupported" : Notification.permission);
+    setPushReason(pushAvailability());
+    if ("serviceWorker" in navigator) void messagingRegistration().then(async (r) => {
+      setPushEnabled(!!(await r?.pushManager.getSubscription()));
+    }).catch(() => {});
   }, []);
+  async function togglePush(enabled: boolean) {
+    setPushBusy(true);
+    try {
+      if (enabled) {
+        const result = await Notification.requestPermission();
+        setPermission(result);
+        if (result !== "granted") throw new Error("Autorisez les notifications dans votre navigateur");
+        const subscription = await subscribeToPush(await publicKey());
+        try {
+          await saveSubscription({ data: subscription.toJSON() });
+          if (!await update({ notifications: true })) throw new Error("Préférence non enregistrée");
+        } catch (error) { await subscription.unsubscribe(); throw error; }
+        setPushEnabled(true);
+        toast.success("Notifications activées sur cet appareil");
+      } else {
+        const registration = await messagingRegistration();
+        const subscription = await registration?.pushManager.getSubscription();
+        if (subscription) await removeSubscription({ data: { endpoint: subscription.endpoint } });
+        await clearDevicePush();
+        setPushEnabled(false);
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Activation des notifications impossible");
+    } finally { setPushBusy(false); }
+  }
   async function toggle(v: boolean) {
     if (v) {
       if (typeof Notification === "undefined") {
@@ -349,16 +387,20 @@ export function NotificationsSettings() {
   }
   return (
     <>
-      <p className="px-2 text-sm text-muted-foreground">
-        Notifications disponibles tant que l’application reste ouverte dans un onglet. L’envoi
-        lorsque l’application est fermée nécessite un service push.
-      </p>
       <Section>
         <Toggle
           icon={Bell}
           label="Notifications des messages"
           checked={p.notifications && permission === "granted"}
           onChange={toggle}
+        />
+        <Toggle
+          icon={Smartphone}
+          label="Application fermée · cet appareil"
+          hint={pushReason ?? (pushEnabled ? "Activées sur cet appareil" : "Désactivées sur cet appareil")}
+          checked={pushEnabled}
+          disabled={pushBusy || !!pushReason}
+          onChange={(v) => void togglePush(v)}
         />
         <Toggle
           icon={Volume2}
