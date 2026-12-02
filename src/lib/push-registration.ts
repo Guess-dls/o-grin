@@ -1,4 +1,19 @@
 // Messaging worker has a distinct scope and never handles navigation or caches.
+export async function sendBadgeWorkerMessage(message: unknown) {
+  if (!("serviceWorker" in navigator)) return false;
+  const registration = await messagingRegistration();
+  const worker = registration?.active;
+  if (!worker) return false;
+  return new Promise<boolean>((resolve) => {
+    const channel = new MessageChannel();
+    const timer = setTimeout(() => { channel.port1.close(); resolve(false); }, 5000);
+    channel.port1.onmessage = (event) => {
+      clearTimeout(timer); channel.port1.close(); resolve(event.data?.ok === true);
+    };
+    worker.postMessage(message, [channel.port2]);
+  });
+}
+
 export async function messagingRegistration() {
   return navigator.serviceWorker.getRegistration(new URL("/push/", location.origin).href);
 }
@@ -48,7 +63,7 @@ export async function subscribeToPush(publicKey: string) {
 export async function clearDevicePush() {
   if (!("serviceWorker" in navigator)) return;
   const registration = await messagingRegistration();
-  registration?.active?.postMessage({ type: "CLEAR_NOTIFICATIONS" });
+  await sendBadgeWorkerMessage({ type: "CLEAR_NOTIFICATIONS" });
   const subscription = await registration?.pushManager.getSubscription();
   await subscription?.unsubscribe();
   if ("clearAppBadge" in navigator) await navigator.clearAppBadge().catch(() => {});

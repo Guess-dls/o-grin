@@ -22,7 +22,7 @@ export const savePushSubscription = createServerFn({ method: "POST" })
       user_id: context.userId, endpoint: data.endpoint, p256dh: data.keys.p256dh, auth: data.keys.auth,
     }, { onConflict: "endpoint" });
     if (error) throw new Error("Cet appareil n’a pas pu être enregistré");
-    return { success: true };
+    return { success: true, userId: context.userId };
   });
 
 export const removePushSubscription = createServerFn({ method: "POST" })

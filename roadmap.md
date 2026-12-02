@@ -1,4 +1,8 @@
 # Paramètres O'Grin
+## Badges numériques natifs
+- [ ] Synchroniser les totaux fiables, les lectures/suppressions et le worker Push sans doublons.
+- [ ] Vérifier les règles, le parcours connecté et documenter les limites iOS/Android et les tests physiques restants.
+
 - [x] Pages dédiées, recherche, navigation et profil connecté.
 - [x] Préférences privées synchronisées et apparence/accessibilité appliquées.
 - [x] Compte, confirmations et déconnexion globale.

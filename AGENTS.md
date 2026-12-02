@@ -49,3 +49,5 @@ use the editor.
 - Store push subscriptions owner-only, enqueue deliveries in a database trigger, and process them through a managed authenticated callback so every message source (including offline replay) is covered.
 - Compute unread counts in an owner-scoped database RPC, excluding outgoing, hidden, deleted, expired and system messages; share the result across navigation and conversation badges.
 - Derive VAPID keys from the managed signing seed only inside server handlers; never expose the private key or arbitrary push destinations.
+- Badge snapshots use the existing unread rules, owner-only revisioned state and private per-user doorbells; the existing managed push callback coalesces latest snapshots per subscription rather than sending duplicate per-message alerts.
+- The messaging worker serializes badge writes with a minimal IndexedDB account/revision binding, cleared on logout; it stores no message content or credentials and rejects old or other-account pushes.

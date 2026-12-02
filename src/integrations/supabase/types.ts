@@ -22,6 +22,7 @@ export type Database = {
           phone: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bio?: string
           first_name?: string
@@ -53,6 +54,7 @@ export type Database = {
           last_read_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           conversation_id: string
           is_admin?: boolean
@@ -90,6 +92,7 @@ export type Database = {
           pinned: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           archived?: boolean
           conversation_id: string
@@ -130,6 +133,7 @@ export type Database = {
           last_message_at: string
           messages_locked: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           disappear_seconds?: number
@@ -160,6 +164,7 @@ export type Database = {
           media_path: string | null
           text_color: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           bg?: string
@@ -199,6 +204,7 @@ export type Database = {
           user_id: string
           user_ids: string[]
         }
+        ComputedFields: never
         Insert: {
           mode?: string
           updated_at?: string
@@ -229,6 +235,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           emoji: string
@@ -266,6 +273,7 @@ export type Database = {
           viewed_at: string
           viewer_id: string
         }
+        ComputedFields: never
         Insert: {
           grin_id: string
           viewed_at?: string
@@ -299,6 +307,7 @@ export type Database = {
           message_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           hidden_at?: string
           message_id: string
@@ -333,6 +342,7 @@ export type Database = {
           message_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           emoji: string
@@ -361,6 +371,7 @@ export type Database = {
           user_id: string
           viewed_at: string
         }
+        ComputedFields: never
         Insert: {
           message_id: string
           user_id: string
@@ -405,6 +416,7 @@ export type Database = {
           sender_id: string
           view_once: boolean
         }
+        ComputedFields: never
         Insert: {
           attachment_kind?: string | null
           attachment_name?: string | null
@@ -454,12 +466,46 @@ export type Database = {
           },
         ]
       }
+      notification_badge_state: {
+        Row: {
+          counts: NonNullable<Json>
+          next_expiry: string | null
+          revision: number
+          total: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          counts?: NonNullable<Json>
+          next_expiry?: string | null
+          revision?: number
+          total?: number
+          user_id: string
+        }
+        Update: {
+          counts?: NonNullable<Json>
+          next_expiry?: string | null
+          revision?: number
+          total?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_badge_state_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_reads: {
         Row: {
           conversation_id: string
           read_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           conversation_id: string
           read_at?: string
@@ -489,17 +535,18 @@ export type Database = {
       }
       personal_archives: {
         Row: {
-          archive: Json
+          archive: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          archive: Json
+          archive: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
         Update: {
-          archive?: Json
+          archive?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -521,6 +568,7 @@ export type Database = {
           id: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -546,6 +594,7 @@ export type Database = {
           message_id: string
           subscription_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           available_at?: string
@@ -582,14 +631,23 @@ export type Database = {
       push_subscriptions: {
         Row: {
           auth: string
+          badge_attempt_revision: number
+          badge_attempts: number
+          badge_available_at: string
+          badge_revision: number
           created_at: string
           endpoint: string
           id: string
           p256dh: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
+          badge_attempt_revision?: number
+          badge_attempts?: number
+          badge_available_at?: string
+          badge_revision?: number
           created_at?: string
           endpoint: string
           id?: string
@@ -598,6 +656,10 @@ export type Database = {
         }
         Update: {
           auth?: string
+          badge_attempt_revision?: number
+          badge_attempts?: number
+          badge_available_at?: string
+          badge_revision?: number
           created_at?: string
           endpoint?: string
           id?: string
@@ -622,6 +684,7 @@ export type Database = {
           subject: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           details: string
@@ -652,6 +715,7 @@ export type Database = {
           blocker_id: string
           created_at: string
         }
+        ComputedFields: never
         Insert: {
           blocked_id: string
           blocker_id: string
@@ -681,17 +745,18 @@ export type Database = {
       }
       user_preferences: {
         Row: {
-          preferences: Json
+          preferences: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          preferences?: Json
+          preferences?: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
         Update: {
-          preferences?: Json
+          preferences?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -715,6 +780,7 @@ export type Database = {
           reported_id: string
           reporter_id: string
         }
+        ComputedFields: never
         Insert: {
           conversation_id?: string | null
           created_at?: string
@@ -771,8 +837,23 @@ export type Database = {
         Args: { _field: string; _owner: string }
         Returns: boolean
       }
+      claim_badge_push: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          auth: string
+          conversation_id: string
+          endpoint: string
+          p256dh: string
+          revision: string
+          sound: boolean
+          subscription_id: string
+          total: number
+          user_id: string
+          vibration: boolean
+        }[]
+      }
       claim_push_deliveries: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           auth: string
           body: string
@@ -801,14 +882,26 @@ export type Database = {
         Args: { _conversation: string }
         Returns: undefined
       }
+      mark_notifications_unread: {
+        Args: { _conversation: string }
+        Returns: undefined
+      }
+      notification_badge_snapshot: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       notification_unread_counts: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           conversation_id: string
           unread_count: number
         }[]
       }
       profile_avatar: { Args: { _owner: string }; Returns: string }
+      refresh_notification_badge: {
+        Args: { _user: string }
+        Returns: undefined
+      }
       save_preferences: { Args: { _patch: Json }; Returns: Json }
       search_contact_profiles: {
         Args: { _term: string }
@@ -827,8 +920,18 @@ export type Database = {
         Args: { _conv: string; _locked: boolean }
         Returns: undefined
       }
-      settings_assurance_ok: { Args: never; Returns: boolean }
+      settings_assurance_ok: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       start_direct_conversation: { Args: { _other: string }; Returns: string }
+      unread_counts_for_badge: {
+        Args: { _user: string }
+        Returns: {
+          conversation_id: string
+          unread_count: number
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

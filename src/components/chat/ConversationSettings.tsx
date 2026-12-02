@@ -6,6 +6,9 @@ import { UserAvatar } from "@/components/Avatar";
 import { Switch } from "@/components/ui/switch";
 import { LANGUAGES, type TranslateSettings } from "@/lib/translate-settings";
 import { useSignedUrl } from "./attachments";
+import { useNavigate } from "@tanstack/react-router";
+import { markNotificationUnread } from "@/lib/notifications";
+import { Button } from "@/components/ui/button";
 
 type Profile = { id: string; username: string; display_name: string; avatar_url: string | null };
 type MediaMsg = { id: string; body: string; created_at: string; attachment_path: string | null; attachment_kind: string | null; attachment_name: string | null; view_once: boolean; deleted_at?: string | null | undefined };
@@ -21,6 +24,17 @@ export function ConversationSettings(props: {
   onSearch: () => void; onLock: () => void; onBlockChange: (b: boolean) => void; onCleared: (ids: string[]) => void; onClose: () => void;
 }) {
   const { me, convId, other, msgs, locked, blockedByMe, tr } = props;
+  const navigate = useNavigate();
+  const [markingUnread, setMarkingUnread] = useState(false);
+  const markUnread = async () => {
+    setMarkingUnread(true);
+    try {
+      await markNotificationUnread(convId);
+      props.onClose();
+      await navigate({ to: "/chats" });
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Action impossible"); }
+    finally { setMarkingUnread(false); }
+  };
   const [view, setView] = useState<View>("home");
   const [since, setSince] = useState<string | null>(null);
   useEffect(() => {
@@ -90,6 +104,9 @@ export function ConversationSettings(props: {
                 <Row icon={Lock} label="Verrouillage des messages" value={locked ? <On /> : <Off />} onClick={() => { props.onClose(); props.onLock(); }} />
               </Group>
               <Group>
+                <Button variant="ghost" disabled={markingUnread} onClick={() => void markUnread()} className="h-auto w-full justify-start gap-3 rounded-none px-4 py-3.5 font-medium">
+                  <MessageSquare className="h-5 w-5 shrink-0" />Marquer comme non lu
+                </Button>
                 <Row icon={Eraser} label="Effacer la discussion pour moi" onClick={clearForMe} />
               </Group>
               <Group>

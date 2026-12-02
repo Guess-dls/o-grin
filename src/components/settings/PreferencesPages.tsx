@@ -42,7 +42,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSettings, playTone } from "@/lib/preferences";
 import { useServerFn } from "@tanstack/react-start";
 import { getPushPublicKey, savePushSubscription, removePushSubscription } from "@/lib/push.functions";
-import { clearDevicePush, messagingRegistration, pushAvailability, subscribeToPush } from "@/lib/push-registration";
+import { clearDevicePush, messagingRegistration, pushAvailability, subscribeToPush, sendBadgeWorkerMessage } from "@/lib/push-registration";
 import { LANGUAGES } from "@/lib/translate-settings";
 import type { Preferences } from "@/lib/settings-schema";
 import { Button } from "@/components/ui/button";
@@ -354,8 +354,10 @@ export function NotificationsSettings() {
         if (result !== "granted") throw new Error("Autorisez les notifications dans votre navigateur");
         const subscription = await subscribeToPush(await publicKey());
         try {
-          await saveSubscription({ data: subscription.toJSON() });
+          const saved = await saveSubscription({ data: subscription.toJSON() });
+          if (!await sendBadgeWorkerMessage({ type: "BIND_BADGE", userId: saved.userId })) throw new Error("Compteur de cet appareil indisponible");
           if (!await update({ notifications: true })) throw new Error("Préférence non enregistrée");
+          window.dispatchEvent(new Event("ogrin-notifications-read"));
         } catch (error) { await subscription.unsubscribe(); throw error; }
         setPushEnabled(true);
         toast.success("Notifications activées sur cet appareil");
@@ -397,11 +399,12 @@ export function NotificationsSettings() {
         <Toggle
           icon={Smartphone}
           label="Application fermée · cet appareil"
-          hint={pushReason ?? (pushEnabled ? "Activées sur cet appareil" : "Désactivées sur cet appareil")}
+          hint={pushReason ?? (pushEnabled ? "Activées sur cet appareil · compteur synchronisé" : "Désactivées sur cet appareil")}
           checked={pushEnabled}
           disabled={pushBusy || !!pushReason}
           onChange={(v) => void togglePush(v)}
         />
+        <p className="px-4 py-2 text-xs text-muted-foreground">Sur iPhone/iPad dès iOS 16.4, installez l’application et autorisez les notifications et les pastilles. Sur Android, la pastille dépend du lanceur ; le total exact reste dans Discussions. L’affichage natif « 99+ » est choisi par votre appareil.</p>
         <Toggle
           icon={Volume2}
           label="Sons de notification"
