@@ -51,3 +51,4 @@ use the editor.
 - Derive VAPID keys from the managed signing seed only inside server handlers; never expose the private key or arbitrary push destinations.
 - Badge snapshots use the existing unread rules, owner-only revisioned state and private per-user doorbells; the existing managed push callback coalesces latest snapshots per subscription rather than sending duplicate per-message alerts.
 - The messaging worker serializes badge writes with a minimal IndexedDB account/revision binding, cleared on logout; it stores no message content or credentials and rejects old or other-account pushes.
+- Keep real-message badge regressions in e2e/badges.py with two temporary authorized sessions; unit tests cannot certify physical OS icon rendering.

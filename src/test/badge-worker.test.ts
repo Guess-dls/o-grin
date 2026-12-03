@@ -14,6 +14,8 @@ let clearBadge: ReturnType<typeof vi.fn>;
 let showNotification: ReturnType<typeof vi.fn>;
 let closeAlert: ReturnType<typeof vi.fn>;
 let windows: { visibilityState: string; url: string }[];
+let loadWorker: () => void;
+let platformNavigator: { setAppBadge?: ReturnType<typeof vi.fn>; clearAppBadge?: ReturnType<typeof vi.fn> };
 
 async function dispatch(type: string, data: unknown) {
   const handler = handlers[type];
@@ -29,16 +31,49 @@ beforeEach(() => {
   clearBadge = vi.fn().mockResolvedValue(undefined);
   closeAlert = vi.fn();
   showNotification = vi.fn().mockResolvedValue(undefined);
+  platformNavigator = { setAppBadge: setBadge, clearAppBadge: clearBadge };
   const self = {
-    location: { origin: "https://app.example" }, navigator: { setAppBadge: setBadge, clearAppBadge: clearBadge },
+    location: { origin: "https://app.example" }, navigator: platformNavigator,
     registration: { pushManager: { getSubscription: async () => ({}) }, getNotifications: async () => [{ close: closeAlert }], showNotification },
     clients: { matchAll: async () => windows },
     addEventListener: (name: string, handler: Handler) => { handlers[name] = handler; },
   };
-  runInNewContext(readFileSync("public/push/worker.js", "utf8"), { self, indexedDB: new IDBFactory(), URL, BigInt, Number, Promise });
+  const database = new IDBFactory();
+  loadWorker = () => runInNewContext(readFileSync("public/push/worker.js", "utf8"), { self, indexedDB: database, URL, BigInt, Number, Promise });
+  loadWorker();
 });
 
 describe("real messaging worker badge handling", () => {
+  it("falls back to notifications without a native API and clears them at zero", async () => {
+    delete platformNavigator.setAppBadge;
+    delete platformNavigator.clearAppBadge;
+    await dispatch("message", { type: "BIND_BADGE", userId: user });
+    await dispatch("push", snapshot(6, "2"));
+    expect(showNotification).toHaveBeenCalledTimes(1);
+    closeAlert.mockClear();
+    await dispatch("push", snapshot(0, "3"));
+    expect(closeAlert).toHaveBeenCalledTimes(2);
+    expect(setBadge).not.toHaveBeenCalled();
+  });
+  it("keeps silent delivery valid when vibration is enabled without sound", async () => {
+    await dispatch("message", { type: "BIND_BADGE", userId: user });
+    await dispatch("push", snapshot(1, "2"));
+    await dispatch("push", { ...snapshot(2, "3"), sound: false, vibration: true });
+    const options = showNotification.mock.calls.at(-1)?.[1] as { silent: boolean; vibrate?: number[] };
+    expect(options.silent).toBe(true);
+    expect(options.vibrate).toBeUndefined();
+  });
+  it("keeps the confirmed count across same-account binding and worker restart", async () => {
+    await dispatch("message", { type: "BIND_BADGE", userId: user });
+    await dispatch("push", snapshot(9, "30"));
+    clearBadge.mockClear();
+    loadWorker();
+    await dispatch("message", { type: "BIND_BADGE", userId: user });
+    await dispatch("push", snapshot(0, "29"));
+    expect(clearBadge).not.toHaveBeenCalled();
+    expect(setBadge).toHaveBeenLastCalledWith(9);
+    expect(showNotification).toHaveBeenCalledTimes(1);
+  });
   it("applies the exact server total while the app is closed", async () => {
     await dispatch("message", { type: "BIND_BADGE", userId: user });
     await dispatch("push", snapshot(125, "2"));

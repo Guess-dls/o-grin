@@ -90,7 +90,8 @@ self.addEventListener("push", (event) => {
       tag: "ogrin-unread",
       data: { path },
       silent: !increased || data?.sound !== true,
-      ...(increased && data?.vibration ? { vibrate: [180] } : {}),
+      // NotificationOptions forbids vibrate together with silent: true.
+      ...(increased && data?.sound === true && data?.vibration ? { vibrate: [180] } : {}),
     });
     // On Android the launcher badges notifications, not the native API. Do not leave
     // an unread notification behind after a confirmed zero.

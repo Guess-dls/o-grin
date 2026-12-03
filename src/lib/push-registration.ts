@@ -18,6 +18,24 @@ export async function messagingRegistration() {
   return navigator.serviceWorker.getRegistration(new URL("/push/", location.origin).href);
 }
 
+// Existing subscribed devices must acquire the new messaging code after publication.
+// Updating never creates an app-shell worker or a second push subscription.
+export async function refreshMessagingRegistration() {
+  if (!("serviceWorker" in navigator) || !navigator.onLine) return;
+  const registration = await messagingRegistration();
+  if (!registration) return;
+  await registration.update();
+  const worker = registration.installing ?? registration.waiting;
+  if (!worker || worker.state === "activated") return;
+  await new Promise<void>((resolve) => {
+    const finish = () => { clearTimeout(timer); worker.removeEventListener("statechange", changed); resolve(); };
+    const changed = () => { if (worker.state === "activated" || worker.state === "redundant") finish(); };
+    const timer = setTimeout(finish, 10000);
+    worker.addEventListener("statechange", changed);
+    changed();
+  });
+}
+
 export function pushAvailability() {
   if (!window.isSecureContext || !("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
     return "Sur iPhone, ajoutez O’Grin à l’écran d’accueil puis ouvrez-le depuis son icône. Sur les autres appareils, utilisez un navigateur compatible.";

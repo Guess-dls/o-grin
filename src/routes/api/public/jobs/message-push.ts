@@ -35,6 +35,9 @@ export const Route = createFileRoute("/api/public/jobs/message-push")({
         } else if (response.ok) {
           await supabaseAdmin.from("push_subscriptions").update({ badge_revision: Number(job.revision) })
             .eq("id", job.subscription_id).lt("badge_revision", Number(job.revision));
+          // Consume the legacy compatibility queue without sending a second alert.
+          await supabaseAdmin.from("push_deliveries").update({ delivered_at: new Date().toISOString() })
+            .eq("subscription_id", job.subscription_id).is("delivered_at", null);
           sent++;
         }
       } catch { console.error("Message push delivery failed"); }

@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "./auth";
-import { clearDevicePush, messagingRegistration, sendBadgeWorkerMessage } from "./push-registration";
+import { clearDevicePush, messagingRegistration, refreshMessagingRegistration, sendBadgeWorkerMessage } from "./push-registration";
 import { parseBadgeSnapshot, type BadgeSnapshot } from "./badge-snapshot";
 
 const READ_EVENT = "ogrin-notifications-read";
@@ -38,6 +38,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     let debounce: ReturnType<typeof setTimeout> | undefined;
     const initialize = async () => {
       if (changedAccount) await clearDevicePush();
+      await refreshMessagingRegistration().catch(() => {});
       if (alive) await sendBadgeWorkerMessage({ type: "BIND_BADGE", userId });
     };
     const initialized = initialize().catch(() => {});
@@ -55,6 +56,8 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
           setState({ userId, counts: snapshot.counts });
           await updateAppBadge(snapshot);
         }
+      } catch {
+        // Network/worker failures preserve the last confirmed count rather than inventing zero.
       } finally {
         pending = false;
         if (again && alive) { again = false; void refresh(); }

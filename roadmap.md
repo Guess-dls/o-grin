@@ -1,7 +1,8 @@
 # Paramètres O'Grin
 ## Badges numériques natifs
-- [ ] Synchroniser les totaux fiables, les lectures/suppressions et le worker Push sans doublons.
-- [ ] Vérifier les règles, le parcours connecté et documenter les limites iOS/Android et les tests physiques restants.
+- [x] Synchroniser les totaux fiables, les lectures/suppressions et le worker Push sans doublons.
+- [x] Vérifier les règles et le parcours connecté entre deux comptes temporaires ; tests automatisés réussis et limites documentées.
+- [ ] Vérifier la réception Push et le badge de la PWA installée sur iPhone/Android : appareils physiques et publication nécessaires.
 
 - [x] Pages dédiées, recherche, navigation et profil connecté.
 - [x] Préférences privées synchronisées et apparence/accessibilité appliquées.
