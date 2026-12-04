@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "477669150964",
+    "project_id": "ogrin-58b03",
+    "storage_bucket": "ogrin-58b03.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:477669150964:android:8659518ae2316319bc8ea1",
+        "android_client_info": {
+          "package_name": "com.ogrin.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB1g9NBXjR6nD-AGSoq3BGnKx8JNdZ6Wrw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
