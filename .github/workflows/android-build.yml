@@ -1,0 +1,75 @@
+name: Android builds
+
+on:
+  push:
+    branches:
+      - main
+      - mobile/android-capacitor
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Build O'Grin Android APK and AAB
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: bun install
+
+      # The initial app shell loads the deployed TanStack Start server through Capacitor's
+      # server.url. A minimal local document is still required by Capacitor's webDir validation.
+      - name: Prepare Capacitor web directory
+        run: |
+          mkdir -p dist/client
+          printf '%s\\n' '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><p>Connexion à O’Grin…</p></body></html>' > dist/client/index.html
+
+      - name: Add Android platform
+        run: bunx cap add android
+
+      # Keep the Firebase config outside the generated Android folder in source control,
+      # then copy it into Capacitor's expected location for every CI build.
+      - name: Configure Firebase for Android
+        run: |
+          test -f firebase/google-services.json
+          mkdir -p android/app
+          cp firebase/google-services.json android/app/google-services.json
+
+      - name: Sync Capacitor plugins
+        run: bunx cap sync android
+
+      - name: Build debug APK and AAB
+        working-directory: android
+        run: ./gradlew assembleDebug bundleDebug
+
+      - name: Upload Android artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ogrin-android-debug
+          if-no-files-found: error
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/bundle/debug/*.aab
+            android/app/build/outputs/logs/manifest-merger-debug-report.txt
+          retention-days: 14
