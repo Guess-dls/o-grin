@@ -11,13 +11,16 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "cap:sync": "cap sync android"
   },
   "overrides": {
     "rolldown": "1.2.1"
   },
   "dependencies": {
     "@block65/webcrypto-web-push": "^2.0.0",
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
     "@hookform/resolvers": "^5.2.2",
     "@noble/curves": "^2.4.0",
     "@radix-ui/react-accordion": "^1.2.12",
@@ -29,6 +32,7 @@
     "@radix-ui/react-context-menu": "^2.2.16",
     "@radix-ui/react-dialog": "^1.1.15",
     "@radix-ui/react-dropdown-menu": "^2.1.16",
+    "@radix-ui/react-form": "^0.1.7",
     "@radix-ui/react-hover-card": "^1.1.15",
     "@radix-ui/react-label": "^2.1.8",
     "@radix-ui/react-menubar": "^1.1.16",
@@ -75,6 +79,7 @@
   },
   "devDependencies": {
     "@ai-sdk/openai": "^4.0.106",
+    "@capacitor/cli": "^8.0.0",
     "@eslint/js": "^9.32.0",
     "@lovable.dev/vite-tanstack-config": "2.28.0",
     "@testing-library/jest-dom": "^6.6.0",
