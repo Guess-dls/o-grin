@@ -13,22 +13,23 @@ This remote-URL configuration is an initial connected prototype. It requires an 
 
 ## Android build
 
-The workflow `.github/workflows/android-build.yml` creates the Android project in the runner, syncs Capacitor and uploads debug APK/AAB artifacts. Debug artifacts are for testing only; Play Store distribution requires a signed release AAB.
+The workflow `.github/workflows/android-build.yml` creates the Android project in the runner, copies the Firebase configuration into `android/app/google-services.json`, syncs Capacitor and uploads debug APK/AAB artifacts. Debug artifacts are for testing only; Play Store distribution requires a signed release AAB.
+
+The Firebase Android configuration is stored at `firebase/google-services.json` in this branch and copied into the generated Android project during CI. It identifies the Firebase project and Android app; it is not a Firebase Admin service-account private key. Protect Firebase resources with appropriate API restrictions and Firebase Security Rules.
 
 ## Native Android push notifications (Firebase Cloud Messaging)
 
 The repository currently implements Web Push subscriptions and a server-side Web Push delivery job. Capacitor's native Android push plugin requires a separate Firebase Cloud Messaging setup; a browser Web Push subscription is not an FCM device token.
 
-Before native Android push can be enabled:
+Firebase Android app registration and the build-time configuration file are now present. Before native Android push can be considered operational:
 
-1. Create or select a Firebase project for O'Grin.
-2. Register Android app ID `com.ogrin.app` in Firebase.
-3. Download `google-services.json`.
-4. Add the file to the generated Android app at `android/app/google-services.json` (never commit it if it contains project configuration you prefer to keep private).
-5. Configure Firebase Cloud Messaging credentials for the server. Store service-account credentials as deployment secrets, never in source control.
-6. Add the server-side FCM token registration and FCM HTTP v1 delivery path, and test foreground, background and terminated-app delivery.
+1. Configure the Android Firebase app and verify the generated build.
+2. Configure OneSignal's Android platform with the correct Firebase Cloud Messaging credentials.
+3. Integrate the OneSignal Capacitor SDK and associate signed-in O'Grin users with OneSignal external IDs.
+4. Configure server-side notification delivery using OneSignal REST credentials stored only as deployment secrets.
+5. Test foreground, background and terminated-app delivery on a real Android device.
 
-The native plugin dependency is included, but native FCM delivery is not considered enabled until the Firebase Android configuration and server credentials are supplied and tested. Existing Web Push delivery must remain intact for browser/PWA clients.
+The native push plugin dependency is currently included, but native FCM/OneSignal delivery is not yet enabled end-to-end. Existing Web Push delivery must remain intact for browser/PWA clients until a replacement has been tested.
 
 ## Release signing
 
