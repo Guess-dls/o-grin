@@ -43,10 +43,18 @@ jobs:
       - name: Prepare Capacitor web directory
         run: |
           mkdir -p dist/client
-          printf '%s\n' '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><p>Connexion à O’Grin…</p></body></html>' > dist/client/index.html
+          printf '%s\\n' '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><p>Connexion à O’Grin…</p></body></html>' > dist/client/index.html
 
       - name: Add Android platform
         run: bunx cap add android
+
+      # Keep the Firebase config outside the generated Android folder in source control,
+      # then copy it into Capacitor's expected location for every CI build.
+      - name: Configure Firebase for Android
+        run: |
+          test -f firebase/google-services.json
+          mkdir -p android/app
+          cp firebase/google-services.json android/app/google-services.json
 
       - name: Sync Capacitor plugins
         run: bunx cap sync android
