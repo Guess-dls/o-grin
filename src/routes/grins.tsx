@@ -71,13 +71,13 @@ function Grins({ session }: { session: Session }) {
   const seen = others.filter(({ g }) => !g.unseen);
 
   return (
-    <main className="mx-auto min-h-dvh max-w-2xl bg-background px-5 pb-28 pt-5">
+    <main className="mx-auto min-h-dvh max-w-5xl overflow-x-hidden bg-background px-4 pb-28 sm:px-6 pt-5">
       <header className="mb-5 flex items-center gap-2">
-  <h1 className="flex flex-1 items-center gap-2.5 text-2xl font-bold">
-    <span>Grin du jour</span>
+  <h1 className="flex flex-1 items-center gap-2.5 min-w-0 text-xl font-bold sm:text-2xl">
+    <span className="truncate">Grin du jour</span>
     <Megaphone className="h-6 w-6 text-primary" aria-hidden="true" />
   </h1>
-  <button onClick={() => setPrivacy(true)} aria-label="Confidentialité des Grins" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-secondary">
+  <button onClick={() => setPrivacy(true)} aria-label="Confidentialité des Grins" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-secondary">
     <SlidersHorizontal className="h-5 w-5" />
   </button>
 </header>
@@ -85,7 +85,7 @@ function Grins({ session }: { session: Session }) {
 
       <button onClick={() => (mineIdx >= 0 ? setOpen(mineIdx) : setComposing(true))}
         className="mb-6 flex w-full items-center gap-4 rounded-3xl bg-card p-4 text-left shadow-soft transition-transform active:scale-[0.99]">
-        <span className="relative">
+        <span className="relative shrink-0">
           <span className={`block rounded-full p-[3px] ${mineIdx >= 0 ? "bg-[conic-gradient(var(--primary),var(--success),var(--primary))]" : "bg-border"}`}>
             <span className="block rounded-full bg-background p-[2px]"><UserAvatar name={myProfile?.display_name ?? "Moi"} url={myProfile?.avatar_url} size={56} /></span>
           </span>
@@ -95,8 +95,8 @@ function Grins({ session }: { session: Session }) {
           </span>
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-semibold">Mon Grin</span>
-          <span className="block text-sm text-muted-foreground">
+          <span className="block truncate font-semibold">Mon Grin</span>
+          <span className="block truncate text-sm text-muted-foreground">
             {mineIdx >= 0 ? `${all[mineIdx]!.grins.length} publication${all[mineIdx]!.grins.length > 1 ? "s" : ""} · ${timeAgo(all[mineIdx]!.grins.at(-1)!.created_at)}` : "Partager un moment"}
           </span>
         </span>
@@ -121,7 +121,7 @@ function Section({ title, items, onOpen }: { title: string; items: { g: GrinGrou
   return (
     <section className="mb-6">
       <h2 className="mb-3 text-sm font-semibold text-muted-foreground">{title}</h2>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
         {items.map(({ g, i }) => <Card key={g.author.id} g={g} onClick={() => onOpen(i)} />)}
       </div>
     </section>

@@ -98,7 +98,7 @@ export function GrinComposer({ me, onClose, onPublished }: { me: string; onClose
   };
 
   return (
-    <Overlay className="fixed inset-0 z-50 flex flex-col bg-background text-foreground animate-in fade-in slide-in-from-bottom-4 duration-300">
+    <Overlay className="fixed inset-0 z-50 mx-auto flex w-full flex-col overflow-x-hidden bg-background text-foreground md:max-w-lg md:border-x md:border-border animate-in fade-in slide-in-from-bottom-4 duration-300">
       <header className="flex items-center gap-2 border-b border-border/60 px-3 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <button onClick={() => (step === "pick" ? onClose() : setStep(step === "preview" ? "edit" : "pick"))} aria-label="Retour" className="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-secondary">
           {step === "pick" ? <X className="h-6 w-6" /> : <ArrowLeft className="h-6 w-6" />}
@@ -127,10 +127,10 @@ export function GrinComposer({ me, onClose, onPublished }: { me: string; onClose
         )}
 
         {step === "edit" && kind === "text" && (
-          <div className="flex aspect-[9/16] h-full max-h-full max-w-full items-center justify-center rounded-3xl p-6 transition-colors duration-300" style={{ background: bg }}>
+          <div className="flex aspect-[9/16] max-h-full w-full max-w-[min(100%,calc((100dvh-16rem)*9/16))] items-center justify-center overflow-y-auto rounded-3xl p-5 sm:p-6 transition-colors duration-300" style={{ background: bg }}>
             <div className="w-full text-center">
               <textarea autoFocus value={text} onChange={(e) => setText(e.target.value.slice(0, 600))} placeholder="Écris ton Grin…" aria-label="Texte du Grin" rows={5}
-                className="w-full resize-none bg-transparent text-center font-display text-3xl font-bold leading-snug outline-none placeholder:opacity-60" style={{ color }} />
+                className="w-full resize-none bg-transparent text-center font-display text-2xl font-bold leading-snug outline-none sm:text-3xl placeholder:opacity-60" style={{ color }} />
               {stickers.length > 0 && <div className="text-4xl">{stickers.join(" ")}</div>}
             </div>
           </div>
@@ -142,7 +142,7 @@ export function GrinComposer({ me, onClose, onPublished }: { me: string; onClose
         )}
 
         {(step === "edit" || step === "preview") && kind === "video" && srcUrl && (
-          <div className="relative flex h-full max-w-full items-center">
+          <div className="relative flex h-full max-w-full min-w-0 items-center">
             <video src={srcUrl} autoPlay loop muted={step === "edit"} playsInline className="max-h-full max-w-full rounded-3xl" />
             {text && <p className="absolute inset-x-4 bottom-10 whitespace-pre-wrap text-center text-2xl font-bold drop-shadow-lg" style={{ color }}>{text}</p>}
           </div>
@@ -150,8 +150,8 @@ export function GrinComposer({ me, onClose, onPublished }: { me: string; onClose
 
         {step === "preview" && kind === "image" && rendered && <img src={rendered.url} alt="Aperçu du Grin" className="max-h-full max-w-full rounded-3xl animate-in zoom-in-95" />}
         {step === "preview" && kind === "text" && (
-          <div className="flex aspect-[9/16] h-full max-h-full items-center justify-center rounded-3xl p-8 animate-in zoom-in-95" style={{ background: bg }}>
-            <p className="whitespace-pre-wrap break-words text-center font-display text-3xl font-bold" style={{ color }}>{text}{stickers.length ? `\n${stickers.join(" ")}` : ""}</p>
+          <div className="flex aspect-[9/16] max-h-full w-full max-w-[min(100%,calc((100dvh-12rem)*9/16))] items-center justify-center overflow-y-auto rounded-3xl p-5 sm:p-8 animate-in zoom-in-95" style={{ background: bg }}>
+            <p className="whitespace-pre-wrap break-words text-center font-display text-2xl font-bold sm:text-3xl" style={{ color }}>{text}{stickers.length ? `\n${stickers.join(" ")}` : ""}</p>
           </div>
         )}
       </div>
@@ -160,7 +160,7 @@ export function GrinComposer({ me, onClose, onPublished }: { me: string; onClose
         <div className="space-y-3 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           {panel === "crop" && (
             <div className="space-y-3 animate-in slide-in-from-bottom-2">
-              <div className="flex justify-center gap-2">
+              <div className="flex flex-wrap justify-center gap-2">
                 {(["9:16", "1:1", "orig"] as Aspect[]).map((a) => (
                   <button key={a} onClick={() => { setAspect(a); setPan({ x: 0, y: 0 }); }} className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${aspect === a ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:bg-accent"}`}>{a === "orig" ? "Original" : a}</button>
                 ))}
@@ -208,8 +208,8 @@ function Tool({ on, label, onClick, children }: { on: boolean; label: string; on
 function Swatches({ label, colors, value, onChange }: { label: string; colors: string[]; value: string; onChange: (c: string) => void }) {
   return (
     <div className="flex items-center gap-2" role="radiogroup" aria-label={label}>
-      <span className="w-28 shrink-0 text-xs text-muted-foreground">{label}</span>
-      <div className="flex flex-wrap gap-2">
+      <span className="w-20 shrink-0 text-xs sm:w-28 text-muted-foreground">{label}</span>
+      <div className="flex min-w-0 flex-wrap gap-2">
         {colors.map((c) => (
           <button key={c} role="radio" aria-checked={value === c} aria-label={c} onClick={() => onChange(c)}
             className={`h-7 w-7 rounded-full border-2 transition-transform ${value === c ? "scale-110 border-foreground" : "border-border"}`} style={{ background: c }} />
