@@ -1,4 +1,9 @@
 # Paramètres O'Grin
+## Configuration Vercel et OneSignal
+- [x] Fournir un modèle `.env.example` sans valeurs privées et distinguer les variables publiques des secrets serveur.
+- [ ] Appliquer la RPC Outbox et le schéma OneSignal uniquement après autorisation explicite.
+- [ ] Renseigner les identifiants OneSignal dans Vercel et valider le traitement après déploiement.
+
 ## Badges numériques natifs
 - [x] Synchroniser les totaux fiables, les lectures/suppressions et le worker Push sans doublons.
 - [x] Vérifier les règles et le parcours connecté entre deux comptes temporaires ; tests automatisés réussis et limites documentées.
