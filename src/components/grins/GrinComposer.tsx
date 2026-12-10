@@ -3,10 +3,10 @@ import { ArrowLeft, Crop, ImageIcon, Loader2, Smile, Type, X } from "lucide-reac
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { BG_COLORS, STICKERS, TEXT_COLORS } from "./data";
+import { drawGrinCanvas, clamp, type Aspect } from "./canvas";
 import { Overlay } from "@/components/Overlay";
 
 type Step = "pick" | "edit" | "preview";
-type Aspect = "9:16" | "1:1" | "orig";
 
 export function GrinComposer({ me, onClose, onPublished }: { me: string; onClose: () => void; onPublished: () => void }) {
   const [step, setStep] = useState<Step>("pick");
@@ -49,7 +49,7 @@ export function GrinComposer({ me, onClose, onPublished }: { me: string; onClose
     if (kind !== "image" || step !== "edit") return;
     const img = imgRef.current, cv = canvasRef.current;
     if (!img || !cv) return;
-    draw(cv, img, aspect, zoom, pan, text, color, stickers);
+    drawGrinCanvas(cv, img, aspect, zoom, pan, text, color, stickers);
   }, [kind, step, aspect, zoom, pan, text, color, stickers]);
 
   const toPreview = async () => {
@@ -217,49 +217,4 @@ function Swatches({ label, colors, value, onChange }: { label: string; colors: s
       </div>
     </div>
   );
-}
-
-const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
-
-function draw(cv: HTMLCanvasElement, img: HTMLImageElement, aspect: Aspect, zoom: number, pan: { x: number; y: number }, text: string, color: string, stickers: string[]) {
-  const ratio = aspect === "9:16" ? 9 / 16 : aspect === "1:1" ? 1 : img.naturalWidth / img.naturalHeight;
-  const W = ratio >= 1 ? 1080 : Math.round(1920 * ratio);
-  const H = Math.round(W / ratio);
-  cv.width = W; cv.height = H;
-  const ctx = cv.getContext("2d")!;
-  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
-  const s = Math.max(W / img.naturalWidth, H / img.naturalHeight) * zoom;
-  const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
-  const maxX = (dw - W) / 2, maxY = (dh - H) / 2;
-  const x = (W - dw) / 2 + clamp(pan.x * W, -maxX, maxX);
-  const y = (H - dh) / 2 + clamp(pan.y * H, -maxY, maxY);
-  ctx.drawImage(img, x, y, dw, dh);
-  ctx.textAlign = "center";
-  if (stickers.length) {
-    ctx.font = `${Math.round(W * 0.12)}px system-ui, "Apple Color Emoji", "Segoe UI Emoji"`;
-    ctx.fillText(stickers.join(" "), W / 2, H * 0.2);
-  }
-  if (text.trim()) {
-    const fs = Math.round(W * 0.07);
-    ctx.font = `700 ${fs}px Sora, system-ui, sans-serif`;
-    const lines = wrap(ctx, text.trim(), W * 0.86);
-    const startY = H * 0.78 - ((lines.length - 1) * fs * 1.25) / 2;
-    ctx.shadowColor = "rgba(0,0,0,0.55)"; ctx.shadowBlur = fs * 0.4;
-    ctx.fillStyle = color;
-    lines.forEach((l, i) => ctx.fillText(l, W / 2, startY + i * fs * 1.25));
-    ctx.shadowBlur = 0;
-  }
-}
-
-function wrap(ctx: CanvasRenderingContext2D, text: string, max: number) {
-  const out: string[] = [];
-  for (const para of text.split("\n")) {
-    let line = "";
-    for (const w of para.split(" ")) {
-      const t = line ? `${line} ${w}` : w;
-      if (ctx.measureText(t).width > max && line) { out.push(line); line = w; } else line = t;
-    }
-    out.push(line);
-  }
-  return out;
 }

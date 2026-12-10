@@ -134,7 +134,7 @@ function Card({ g, onClick }: { g: GrinGroup; onClick: () => void }) {
   return (
     <button onClick={onClick} className="relative aspect-[3/4] overflow-hidden rounded-3xl bg-secondary text-left shadow-soft transition-transform animate-in fade-in zoom-in-95 active:scale-[0.97]"
       style={last.kind === "text" ? { background: last.bg } : undefined}>
-      {url && <img src={url} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+      {url && <img src={url} alt="" className="absolute inset-0 h-full w-full object-contain" />}
       {last.kind === "text" && (
         <p className="absolute inset-0 flex items-center justify-center p-4 text-center font-display text-base font-bold line-clamp-5" style={{ color: last.text_color }}>{last.body}</p>
       )}
