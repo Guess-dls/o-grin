@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { clearOfflineUser, OfflineUserProvider, readOfflineSnapshot, writeOfflineSnapshot } from "@/lib/offline-store";
+import { disconnectOneSignal } from "@/lib/onesignal";
 
 // Browser-only cache so moving between screens doesn't flash the splash screen again.
 let knownSession: Session | null | undefined;
@@ -198,7 +199,18 @@ function TwoStepGate({ session, children }: { session: Session; children: ReactN
         <p className="mt-2 text-center text-sm text-muted-foreground">
           Nous n’avons pas pu confirmer votre identité. Reconnectez-vous avant de continuer.
         </p>
-        <Button className="mt-6 h-12 w-full gap-2" onClick={() => supabase.auth.signOut({ scope: "local" })}>
+        <Button
+          className="mt-6 h-12 w-full gap-2"
+          onClick={async () => {
+            try {
+              await disconnectOneSignal();
+              const { error } = await supabase.auth.signOut({ scope: "local" });
+              if (error) throw error;
+            } catch {
+              return;
+            }
+          }}
+        >
           <LogOut aria-hidden="true" className="h-4 w-4" />
           Se déconnecter
         </Button>
@@ -257,7 +269,15 @@ function TwoStepGate({ session, children }: { session: Session; children: ReactN
         <Button
           variant="ghost"
           className="mt-3 h-11 w-full gap-2 text-muted-foreground"
-          onClick={() => supabase.auth.signOut({ scope: "local" })}
+          onClick={async () => {
+            try {
+              await disconnectOneSignal();
+              const { error } = await supabase.auth.signOut({ scope: "local" });
+              if (error) throw error;
+            } catch {
+              return;
+            }
+          }}
         >
           <LogOut aria-hidden="true" className="h-4 w-4" />
           Se déconnecter

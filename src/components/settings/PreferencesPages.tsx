@@ -41,8 +41,19 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useSettings, playTone } from "@/lib/preferences";
 import { useServerFn } from "@tanstack/react-start";
-import { getPushPublicKey, savePushSubscription, removePushSubscription } from "@/lib/push.functions";
-import { clearDevicePush, messagingRegistration, pushAvailability, subscribeToPush, sendBadgeWorkerMessage } from "@/lib/push-registration";
+import {
+  getPushPublicKey,
+  savePushSubscription,
+  removePushSubscription,
+} from "@/lib/push.functions";
+import {
+  clearDevicePush,
+  messagingRegistration,
+  pushAvailability,
+  subscribeToPush,
+  sendBadgeWorkerMessage,
+} from "@/lib/push-registration";
+import { getNativePushStatus, isAndroidNativePush, setNativePushEnabled } from "@/lib/onesignal";
 import { LANGUAGES } from "@/lib/translate-settings";
 import type { Preferences } from "@/lib/settings-schema";
 import { Button } from "@/components/ui/button";
@@ -330,35 +341,93 @@ export function AppearanceSettings() {
   );
 }
 export function NotificationsSettings() {
-  const { prefs: p, update } = useSettings();
+  const { prefs: p, update, userId } = useSettings();
   const [permission, setPermission] = useState("default");
   const [pushEnabled, setPushEnabled] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);
   const [pushReason, setPushReason] = useState<string | null>(null);
+  const [nativeAndroid, setNativeAndroid] = useState(false);
+  const [platformReady, setPlatformReady] = useState(false);
   const publicKey = useServerFn(getPushPublicKey);
   const saveSubscription = useServerFn(savePushSubscription);
   const removeSubscription = useServerFn(removePushSubscription);
   useEffect(() => {
+    let alive = true;
+    setPlatformReady(false);
+    const isNativeAndroid = isAndroidNativePush();
+    setNativeAndroid(isNativeAndroid);
+    if (isNativeAndroid) {
+      setPushReason(null);
+      if (userId) {
+        void getNativePushStatus(userId)
+          .then((status) => {
+            if (!alive) return;
+            setPermission(status.permission ? "granted" : "denied");
+            setPushEnabled(status.enabled);
+          })
+          .catch(() => {
+            if (alive) toast.error("Notifications natives indisponibles");
+          })
+          .finally(() => {
+            if (alive) setPlatformReady(true);
+          });
+      } else setPlatformReady(true);
+      return () => {
+        alive = false;
+      };
+    }
     setPermission(typeof Notification === "undefined" ? "unsupported" : Notification.permission);
     setPushReason(pushAvailability());
-    if ("serviceWorker" in navigator) void messagingRegistration().then(async (r) => {
-      setPushEnabled(!!(await r?.pushManager.getSubscription()));
-    }).catch(() => {});
-  }, []);
+    setPlatformReady(true);
+    if ("serviceWorker" in navigator)
+      void messagingRegistration()
+        .then(async (r) => {
+          const enabled = !!(await r?.pushManager.getSubscription());
+          if (alive) setPushEnabled(enabled);
+        })
+        .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [userId]);
   async function togglePush(enabled: boolean) {
     setPushBusy(true);
     try {
+      if (nativeAndroid) {
+        if (!userId) throw new Error("Connectez-vous pour activer les notifications");
+        if (enabled) {
+          const optedIn = await setNativePushEnabled(userId, true);
+          if (!optedIn) throw new Error("Autorisez les notifications dans les paramètres Android");
+          if (!p.notifications && !(await update({ notifications: true }))) {
+            await setNativePushEnabled(userId, false);
+            throw new Error("Préférence non enregistrée");
+          }
+          setPermission("granted");
+          setPushEnabled(true);
+          toast.success("Notifications natives activées sur cet appareil");
+        } else {
+          await setNativePushEnabled(userId, false);
+          setPushEnabled(false);
+        }
+        return;
+      }
       if (enabled) {
         const result = await Notification.requestPermission();
         setPermission(result);
-        if (result !== "granted") throw new Error("Autorisez les notifications dans votre navigateur");
+        if (result !== "granted")
+          throw new Error("Autorisez les notifications dans votre navigateur");
         const subscription = await subscribeToPush(await publicKey());
         try {
           const saved = await saveSubscription({ data: subscription.toJSON() });
-          if (!await sendBadgeWorkerMessage({ type: "BIND_BADGE", userId: saved.userId })) throw new Error("Compteur de cet appareil indisponible");
-          if (!await update({ notifications: true })) throw new Error("Préférence non enregistrée");
+          if (!(await sendBadgeWorkerMessage({ type: "BIND_BADGE", userId: saved.userId })))
+            throw new Error("Compteur de cet appareil indisponible");
+          if (!(await update({ notifications: true })))
+            throw new Error("Préférence non enregistrée");
           window.dispatchEvent(new Event("ogrin-notifications-read"));
-        } catch (error) { await subscription.unsubscribe(); throw error; }
+        } catch (error) {
+          await subscription.unsubscribe();
+          throw error;
+        }
         setPushEnabled(true);
         toast.success("Notifications activées sur cet appareil");
       } else {
@@ -369,11 +438,15 @@ export function NotificationsSettings() {
         setPushEnabled(false);
       }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Activation des notifications impossible");
-    } finally { setPushBusy(false); }
+      toast.error(
+        error instanceof Error ? error.message : "Activation des notifications impossible",
+      );
+    } finally {
+      setPushBusy(false);
+    }
   }
   async function toggle(v: boolean) {
-    if (v) {
+    if (v && !nativeAndroid) {
       if (typeof Notification === "undefined") {
         toast.error("Notifications non prises en charge sur cet appareil");
         return;
@@ -393,18 +466,31 @@ export function NotificationsSettings() {
         <Toggle
           icon={Bell}
           label="Notifications des messages"
-          checked={p.notifications && permission === "granted"}
+          checked={p.notifications && (nativeAndroid || permission === "granted")}
           onChange={toggle}
         />
         <Toggle
           icon={Smartphone}
           label="Application fermée · cet appareil"
-          hint={pushReason ?? (pushEnabled ? "Activées sur cet appareil · compteur synchronisé" : "Désactivées sur cet appareil")}
+          hint={
+            nativeAndroid
+              ? pushEnabled
+                ? "OneSignal activé sur cet appareil"
+                : "Notifications natives désactivées sur cet appareil"
+              : (pushReason ??
+                (pushEnabled
+                  ? "Activées sur cet appareil · compteur synchronisé"
+                  : "Désactivées sur cet appareil"))
+          }
           checked={pushEnabled}
-          disabled={pushBusy || !!pushReason}
+          disabled={!platformReady || pushBusy || !!pushReason}
           onChange={(v) => void togglePush(v)}
         />
-        <p className="px-4 py-2 text-xs text-muted-foreground">Sur iPhone/iPad dès iOS 16.4, installez l’application et autorisez les notifications et les pastilles. Sur Android, la pastille dépend du lanceur ; le total exact reste dans Discussions. L’affichage natif « 99+ » est choisi par votre appareil.</p>
+        <p className="px-4 py-2 text-xs text-muted-foreground">
+          Sur iPhone/iPad dès iOS 16.4, installez l’application et autorisez les notifications et
+          les pastilles. Sur Android, la pastille dépend du lanceur ; le total exact reste dans
+          Discussions. L’affichage natif « 99+ » est choisi par votre appareil.
+        </p>
         <Toggle
           icon={Volume2}
           label="Sons de notification"

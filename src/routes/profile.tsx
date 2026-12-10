@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth } from "@/lib/auth";
+import { disconnectOneSignal } from "@/lib/onesignal";
 import { BottomNav } from "@/components/BottomNav";
 import { UserAvatar } from "@/components/Avatar";
 import { Button } from "@/components/ui/button";
@@ -54,7 +55,14 @@ function Profile({ session }: { session: Session }) {
 
   async function signOut() {
     if (!confirm("Vous déconnecter de cet appareil ?")) return;
-    await supabase.auth.signOut({scope:"local"});
+    try {
+      await disconnectOneSignal();
+      const { error } = await supabase.auth.signOut({ scope: "local" });
+      if (error) throw error;
+    } catch {
+      toast.error("Déconnexion impossible");
+      return;
+    }
     navigate({ to: "/auth", replace: true });
   }
 

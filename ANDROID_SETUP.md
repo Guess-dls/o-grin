@@ -17,19 +17,36 @@ The workflow `.github/workflows/android-build.yml` creates the Android project i
 
 The Firebase Android configuration is stored at `firebase/google-services.json` in this branch and copied into the generated Android project during CI. It identifies the Firebase project and Android app; it is not a Firebase Admin service-account private key. Protect Firebase resources with appropriate API restrictions and Firebase Security Rules.
 
-## Native Android push notifications (Firebase Cloud Messaging)
+## Native Android push notifications (OneSignal / Firebase Cloud Messaging)
 
-The repository currently implements Web Push subscriptions and a server-side Web Push delivery job. Capacitor's native Android push plugin requires a separate Firebase Cloud Messaging setup; a browser Web Push subscription is not an FCM device token.
+The repository currently implements Web Push subscriptions and a server-side Web Push delivery job. Native Android notifications use a separate OneSignal outbox over Firebase Cloud Messaging; a browser Web Push subscription is not an FCM device token.
 
-Firebase Android app registration and the build-time configuration file are now present. Before native Android push can be considered operational:
+The official `@onesignal/capacitor-plugin` 1.2.4 SDK is installed for Capacitor 8. A targeted Bun patch relays the native OneSignal Android 5.11.0 identity-JWT APIs; the app does not replace or vendor the plugin. The Android app ID is initialized only in native Android builds. Sign-in obtains a short-lived JWT from an authenticated server function; its External ID is derived only from the verified Supabase subject. Account switching, JWT invalidation/refresh, and sign-out are synchronized with the SDK. Permission is requested from **Settings → Notifications → Application fermée · cet appareil**; it is not requested automatically at launch. Web Push subscriptions remain separate.
 
-1. Configure the Android Firebase app and verify the generated build.
-2. Configure OneSignal's Android platform with the correct Firebase Cloud Messaging credentials.
-3. Integrate the OneSignal Capacitor SDK and associate signed-in O'Grin users with OneSignal external IDs.
-4. Configure server-side notification delivery using OneSignal REST credentials stored only as deployment secrets.
-5. Test foreground, background and terminated-app delivery on a real Android device.
+The Android Firebase registration and build-time configuration file are already present and match `com.ogrin.app`, project `ogrin-58b03`, and Firebase Android app `1:477669150964:android:8659518ae2316319bc8ea1`. The Android workflow copies this file into the generated project before `cap sync`, which installs the OneSignal native plugin. The Firebase service-account credentials belong only in the OneSignal dashboard; never add them or a OneSignal REST API key to this repository.
 
-The native push plugin dependency is currently included, but native FCM/OneSignal delivery is not yet enabled end-to-end. Existing Web Push delivery must remain intact for browser/PWA clients until a replacement has been tested.
+**The OneSignal outbox SQL must be applied through Lovable Cloud, the worker secrets must be configured in Vercel, and live Android delivery remains to be verified.** The callback at `/api/public/jobs/message-push` processes only Web Push. The separate `/api/public/jobs/onesignal-push` worker claims OneSignal deliveries, targets the authenticated Supabase UUID as the OneSignal External ID, uses a two-minute lease, and passes the stable delivery UUID as OneSignal's `idempotency_key`. The outbox stores message and recipient references rather than a copy of message text; the claim RPC reads a preview only when the current preference allows it and the message is eligible and not view-once. Timeouts and 5xx/429 responses are retried; both seconds and HTTP-date `Retry-After` values are honored. The same idempotency key limits duplicate retries within OneSignal's documented 30-day window, but delivery is at-least-once rather than exactly-once. OneSignal failures do not affect the Web Push callback. Web Push, unread badge state, and Realtime processing remain independent.
+
+The outbox table and its `enqueue_onesignal_notification`, `register_onesignal_subscription`, `unregister_onesignal_subscription`, `claim_outbox_notifications`, `complete_outbox_notification`, and `prune_onesignal_outbox_notifications` objects are managed by Lovable. The standalone SQL is [ONESIGNAL_OUTBOX.sql](./ONESIGNAL_OUTBOX.sql); review and apply it through Lovable, not from this repository. It includes a schema preflight and is additive/idempotent for the documented schema. Do not put this SQL in `drizzle/migrations/`. The trigger queues eligible, unread, non-system messages for registered OneSignal devices in direct and group conversations. It stores no message body; claim rechecks current membership, expiry, DND, mute, block, hidden, and preview settings, and returns a preview only for an eligible non-view-once message.
+
+### Backend runtime and secrets
+
+The repository builds TanStack Start on Nitro, whose Vite integration defaults to a Cloudflare target, but contains no checked-in deployment configuration. Live DNS for `ogrin.mity.rest` resolves through Vercel and production responses include Vercel headers; a live POST to the existing callback returned `Server configuration error`, consistent with its `LOVABLE_CRON_SECRET` check finding no value. Confirm the Vercel project/runtime and environment settings with its owner before activation; the Android GitHub Actions workflow does not deploy this backend.
+
+Store these values only in the backend's server-side secret settings (for Vercel, the project environment variables; never `VITE_*`):
+
+- `OGRIN_OUTBOX_WORKER_SECRET`: shared worker secret. Set the same value for Vercel's `CRON_SECRET` because Vercel injects it as the cron Authorization bearer. Store only its SHA-256 fingerprint in `app_worker_secrets.secret_sha256`.
+- `ONESIGNAL_REST_API_KEY`: OneSignal App API key used only by the OneSignal worker.
+- `ONESIGNAL_IDENTITY_VERIFICATION_SECRET`: OneSignal Identity Verification private key in PKCS#8 PEM format. Literal `\n` sequences are accepted for stored line breaks.
+- `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`: existing server-side Supabase credentials.
+- `LOVABLE_CRON_SECRET`: bearer secret checked by the existing callback. For Vercel Cron, set Vercel's `CRON_SECRET` to the same random value because Vercel sends it as `Authorization: Bearer ...`; never log either value.
+- `WEB_PUSH_SIGNING_SEED`: existing Web Push server secret; leave it configured so the Web Push channel continues to run.
+
+The existing `/api/public/jobs/message-push` callback remains the Web Push worker and continues to use `LOVABLE_CRON_SECRET`. The new `/api/public/jobs/onesignal-push` worker uses `OGRIN_OUTBOX_WORKER_SECRET` and is scheduled once per minute by `vercel.json`. Vercel Cron requires `CRON_SECRET` to contain the same value as `OGRIN_OUTBOX_WORKER_SECRET`; the route hashes the presented bearer secret and sends only the SHA-256 fingerprint to Supabase. A retryable OneSignal result returns 503 to request another attempt; terminal failures are reported in the JSON response. The worker prunes expired/old rows on each invocation; terminal delivery metadata is retained for 35 days, while message text is never copied into the outbox. The lease is two minutes. Minute cron availability depends on the Vercel plan; if the project plan does not allow minute schedules, use the fastest supported cadence or an external scheduler. Keep production credentials out of untrusted Preview deployments.
+
+Configure OneSignal's Android platform with the Firebase Cloud Messaging credentials and service account for the project above. Generate the Identity Verification key in OneSignal and store its private PKCS#8 PEM only in the backend. **Do not enable Token Identity Verification in the OneSignal dashboard yet:** OneSignal documents that the Capacitor wrapper is not officially supported for this feature, and older installed clients cannot pass JWTs. Enable it only after the patched Android client is distributed and compatibility is verified.
+
+The notification click handler reads `conversationId` from OneSignal `additional_data` and opens `/chat/<uuid>`. Test permission opt-in, foreground/background/terminated delivery, account switching, JWT refresh, logout, and click navigation on a real Android device after the Lovable SQL and backend secrets/schedule are configured. This repository change alone does not mean real notifications are active. Android sound/vibration use the app's OneSignal notification channel defaults; matching the per-account sound/vibration toggles requires configuring compatible Android notification channels in OneSignal and was not verified here.
 
 ## Release signing
 

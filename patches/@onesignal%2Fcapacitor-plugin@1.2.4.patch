@@ -1,0 +1,143 @@
+diff --git a/android/src/main/kotlin/com/onesignal/capacitor/OneSignalCapacitorPlugin.kt b/android/src/main/kotlin/com/onesignal/capacitor/OneSignalCapacitorPlugin.kt
+index 5982ac99dedd8281aac531c339b6111ae90a0637..9b9654c08a345fd44d9195b0053cd8bc3cfe0c70 100644
+--- a/android/src/main/kotlin/com/onesignal/capacitor/OneSignalCapacitorPlugin.kt
++++ b/android/src/main/kotlin/com/onesignal/capacitor/OneSignalCapacitorPlugin.kt	
+@@ -5,7 +5,9 @@ import com.getcapacitor.Plugin
+ import com.getcapacitor.PluginCall
+ import com.getcapacitor.PluginMethod
+ import com.getcapacitor.annotation.CapacitorPlugin
++import com.onesignal.IUserJwtInvalidatedListener
+ import com.onesignal.OneSignal
++import com.onesignal.UserJwtInvalidatedEvent
+ import com.onesignal.common.OneSignalWrapper
+ import com.onesignal.debug.internal.logging.Logging
+ import com.onesignal.inAppMessages.IInAppMessageClickEvent
+@@ -37,7 +39,8 @@ class OneSignalCapacitorPlugin : Plugin(),
+     INotificationLifecycleListener,
+     INotificationClickListener,
+     IInAppMessageLifecycleListener,
+-    IInAppMessageClickListener {
++    IInAppMessageClickListener,
++    IUserJwtInvalidatedListener {
+ 
+     companion object {
+         // Mirror of iOS UNAuthorizationStatus values so the JS layer can use a
+@@ -112,6 +115,7 @@ class OneSignalCapacitorPlugin : Plugin(),
+             OneSignal.Notifications.removeClickListener(this)
+             OneSignal.User.pushSubscription.removeObserver(pushSubscriptionObserver)
+             OneSignal.User.removeObserver(userStateObserver)
++            OneSignal.removeUserJwtInvalidatedListener(this)
+             OneSignal.InAppMessages.removeLifecycleListener(this)
+             OneSignal.InAppMessages.removeClickListener(this)
+         }
+@@ -147,6 +151,7 @@ class OneSignalCapacitorPlugin : Plugin(),
+         OneSignal.Notifications.addClickListener(this)
+         OneSignal.User.pushSubscription.addObserver(pushSubscriptionObserver)
+         OneSignal.User.addObserver(userStateObserver)
++        OneSignal.addUserJwtInvalidatedListener(this)
+         OneSignal.InAppMessages.addLifecycleListener(this)
+         OneSignal.InAppMessages.addClickListener(this)
+ 
+@@ -170,10 +175,26 @@ class OneSignalCapacitorPlugin : Plugin(),
+             call.reject("externalId is required")
+             return
+         }
+-        OneSignal.login(externalId)
++        OneSignal.login(externalId, call.getString("jwtBearerToken"))
+         call.resolve()
+     }
+ 
++    @PluginMethod
++    fun updateUserJwt(call: PluginCall) {
++        val externalId = call.getString("externalId")
++        val token = call.getString("token")
++        if (externalId.isNullOrBlank() || token.isNullOrBlank()) {
++            call.reject("externalId and token are required")
++            return
++        }
++        OneSignal.updateUserJwt(externalId, token)
++        call.resolve()
++    }
++
++    override fun onUserJwtInvalidated(event: UserJwtInvalidatedEvent) {
++        notifyListeners("userJwtInvalidated", JSObject().put("externalId", event.externalId))
++    }
++
+     @PluginMethod
+     fun logout(call: PluginCall) {
+         OneSignal.logout()
+diff --git a/dist/index.d.ts b/dist/index.d.ts
+index 804f995fa9a3918c9efc73c0d8f5ef7a5903ef27..552065a64996eacf8ef86053e06bde5d3e391142 100644
+--- a/dist/index.d.ts
++++ b/dist/index.d.ts	
+@@ -1,4 +1,4 @@
+-import { Plugin } from "@capacitor/core";
++import { Plugin, type PluginListenerHandle } from "@capacitor/core";
+ type ReceivedEvent = Omit<OSNotification, 'display' | 'rawPayload'> & {
+   rawPayload: string | object;
+ };
+@@ -162,6 +162,11 @@ interface OneSignalCapacitorPlugin extends Plugin {
+   }): Promise<void>;
+   login(options: {
+     externalId: string;
++    jwtBearerToken?: string;
++  }): Promise<void>;
++  updateUserJwt(options: {
++    externalId: string;
++    token: string;
+   }): Promise<void>;
+   logout(): Promise<void>;
+   setConsentRequired(options: {
+@@ -770,7 +775,11 @@ interface OneSignalAPI {
+   /** Initialize the SDK with your OneSignal app ID. Call during app startup. */
+   initialize(appId: string): Promise<void>;
+   /** Log in to OneSignal as the user identified by `externalId`, switching the user context. */
+-  login(externalId: string): Promise<void>;
++  login(externalId: string, jwtBearerToken?: string): Promise<void>;
++  /** Update the JWT used for an existing external ID. */
++  updateUserJwt(externalId: string, token: string): Promise<void>;
++  /** Listen for an identity JWT invalidated by OneSignal. */
++  addUserJwtInvalidatedListener(listener: (event: { externalId: string }) => void): Promise<PluginListenerHandle>;
+   /** Log out the current user. The SDK will reference a new device-scoped user. */
+   logout(): Promise<void>;
+   /** Set whether user privacy consent is required before sending data to OneSignal. Call before `initialize`. */
+@@ -965,7 +974,9 @@ export declare class OneSignalPlugin implements OneSignalAPI {
+    * @param  {string} externalId
+    * @returns Promise<void>
+    */
+-  login(externalId: string): Promise<void>;
++  login(externalId: string, jwtBearerToken?: string): Promise<void>;
++  updateUserJwt(externalId: string, token: string): Promise<void>;
++  addUserJwtInvalidatedListener(listener: (event: { externalId: string }) => void): Promise<PluginListenerHandle>;
+   /**
+    * Logout the user previously logged in via [login]. The [user] property now references a new device-scoped user.
+    * @returns Promise<void>
+diff --git a/dist/index.js b/dist/index.js
+index b1190da7dd32f8ebfff184b4dd89e32083e6a034..8b5c360373b7129cce8d10b266b7fd02252f5864 100644
+--- a/dist/index.js
++++ b/dist/index.js	
+@@ -891,9 +891,22 @@ var OneSignalPlugin = class {
+ 	* @param  {string} externalId
+ 	* @returns Promise<void>
+ 	*/
+-	login(externalId) {
++	login(externalId, jwtBearerToken) {
+ 		if (isMissing(externalId, "login: externalId")) return Promise.resolve();
+-		return this._plugin.login({ externalId });
++		return this._plugin.login({ externalId, jwtBearerToken });
++	}
++	/**
++	* Update the JWT associated with an external ID after the backend issues a replacement.
++	*/
++	updateUserJwt(externalId, token) {
++		if (isMissing(externalId, "updateUserJwt: externalId") || isMissing(token, "updateUserJwt: token")) return Promise.resolve();
++		return this._plugin.updateUserJwt({ externalId, token });
++	}
++	/**
++	* Listen for invalidated identity JWTs.
++	*/
++	addUserJwtInvalidatedListener(listener) {
++		return this._plugin.addListener("userJwtInvalidated", listener);
+ 	}
+ 	/**
+ 	* Logout the user previously logged in via [login]. The [user] property now references a new device-scoped user.

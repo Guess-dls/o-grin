@@ -21,6 +21,7 @@ import { Route as ChatIdRouteImport } from './routes/chat.$id'
 import { Route as SettingsIndexRouteImport } from './routes/settings.index'
 import { Route as SettingsSectionRouteImport } from './routes/settings.$section'
 import { Route as ApiPublicJobsMessagePushRouteImport } from './routes/api/public/jobs/message-push'
+import { Route as ApiPublicJobsOnesignalPushRouteImport } from './routes/api/public/jobs/onesignal-push'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -83,6 +84,12 @@ const ApiPublicJobsMessagePushRoute =
     path: '/api/public/jobs/message-push',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicJobsOnesignalPushRoute =
+  ApiPublicJobsOnesignalPushRouteImport.update({
+    id: '/api/public/jobs/onesignal-push',
+    path: '/api/public/jobs/onesignal-push',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -97,6 +104,7 @@ export interface FileRoutesByFullPath {
   '/settings/$section': typeof SettingsSectionRoute
   '/settings/': typeof SettingsIndexRoute
   '/api/public/jobs/message-push': typeof ApiPublicJobsMessagePushRoute
+  '/api/public/jobs/onesignal-push': typeof ApiPublicJobsOnesignalPushRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -110,6 +118,7 @@ export interface FileRoutesByTo {
   '/settings/$section': typeof SettingsSectionRoute
   '/settings': typeof SettingsIndexRoute
   '/api/public/jobs/message-push': typeof ApiPublicJobsMessagePushRoute
+  '/api/public/jobs/onesignal-push': typeof ApiPublicJobsOnesignalPushRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -125,6 +134,7 @@ export interface FileRoutesById {
   '/settings/$section': typeof SettingsSectionRoute
   '/settings/': typeof SettingsIndexRoute
   '/api/public/jobs/message-push': typeof ApiPublicJobsMessagePushRoute
+  '/api/public/jobs/onesignal-push': typeof ApiPublicJobsOnesignalPushRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -141,6 +151,7 @@ export interface FileRouteTypes {
     | '/settings/$section'
     | '/settings/'
     | '/api/public/jobs/message-push'
+    | '/api/public/jobs/onesignal-push'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -154,6 +165,7 @@ export interface FileRouteTypes {
     | '/settings/$section'
     | '/settings'
     | '/api/public/jobs/message-push'
+    | '/api/public/jobs/onesignal-push'
   id:
     | '__root__'
     | '/'
@@ -168,6 +180,7 @@ export interface FileRouteTypes {
     | '/settings/$section'
     | '/settings/'
     | '/api/public/jobs/message-push'
+    | '/api/public/jobs/onesignal-push'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -181,6 +194,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ChatIdRoute: typeof ChatIdRoute
   ApiPublicJobsMessagePushRoute: typeof ApiPublicJobsMessagePushRoute
+  ApiPublicJobsOnesignalPushRoute: typeof ApiPublicJobsOnesignalPushRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -269,6 +283,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicJobsMessagePushRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/onesignal-push': {
+      id: '/api/public/jobs/onesignal-push'
+      path: '/api/public/jobs/onesignal-push'
+      fullPath: '/api/public/jobs/onesignal-push'
+      preLoaderRoute: typeof ApiPublicJobsOnesignalPushRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -297,6 +318,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ChatIdRoute: ChatIdRoute,
   ApiPublicJobsMessagePushRoute: ApiPublicJobsMessagePushRoute,
+  ApiPublicJobsOnesignalPushRoute: ApiPublicJobsOnesignalPushRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

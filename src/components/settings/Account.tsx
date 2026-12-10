@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { accountDetailsSchema, profileSchema } from "@/lib/settings-schema";
 import { deleteMyAccount } from "@/lib/account.functions";
+import { disconnectOneSignal } from "@/lib/onesignal";
 import { Section, Item, Unavailable } from "./ui";
 
 export function ProfileSettings({ me }: { me: string }) {
@@ -168,6 +169,7 @@ export function AccountSettings() {
   async function remove() {
     setBusy(true);
     try {
+      await disconnectOneSignal();
       const r = await del({ data: { confirmation: "SUPPRIMER", acknowledged: true } });
       if (!r.ok) throw new Error();
       await supabase.auth.signOut({ scope: "local" });
@@ -283,7 +285,14 @@ export function LogoutSettings() {
     )
       return;
     setBusy(true);
-    const { error } = await supabase.auth.signOut({ scope });
+    let error: Error | null = null;
+    try {
+      await disconnectOneSignal();
+      const result = await supabase.auth.signOut({ scope });
+      error = result.error;
+    } catch {
+      error = new Error("OneSignal device cleanup failed");
+    }
     setBusy(false);
     if (error) toast.error("Déconnexion impossible");
     else navigate({ to: "/auth", replace: true });

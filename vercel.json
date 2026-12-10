@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/public/jobs/onesignal-push",
+      "schedule": "* * * * *"
+    }
+  ]
+}

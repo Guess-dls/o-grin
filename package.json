@@ -24,6 +24,7 @@
     "@capacitor/core": "^8.0.0",
     "@hookform/resolvers": "^5.2.2",
     "@noble/curves": "^2.4.0",
+    "@onesignal/capacitor-plugin": "^1.2.4",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.15",
     "@radix-ui/react-aspect-ratio": "^1.1.8",
@@ -108,5 +109,8 @@
     "vite": "8.1.5",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^4.1.10"
+  },
+  "patchedDependencies": {
+    "@onesignal/capacitor-plugin@1.2.4": "patches/@onesignal%2Fcapacitor-plugin@1.2.4.patch"
   }
 }
