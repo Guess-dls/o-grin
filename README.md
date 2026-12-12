@@ -1,56 +1,21 @@
-# Ogrin2
+# O'Grin (Android)
 
-/skill:migrate-external-project Source: code archive. Migrate the attached project into Lovable.
+Application mobile Android de messagerie privée et de partage éphémère (**Grin du jour**), développée en **Kotlin** et **Jetpack Compose (Material 3)**.
 
-This project was built with [Lovable](https://lovable.dev).
+## Architecture & Technologies
 
-**Live app**: https://ogrin2.lovable.app
+- **UI** : Jetpack Compose, Material Design 3, polices locales *Sora* et *Manrope*, prise en charge Edge-to-Edge et mode clair/sombre/automatique avec couleurs d'accent (*Orange*, *Rose*, *Vert*).
+- **Navigation** : Navigation Compose typée (`AuthRoute`, `ChatsRoute`, `ChatDetailRoute`, `GrinsRoute`, `SettingsHomeRoute`, `SettingsDetailRoute`).
+- **Persistance locale & hors-ligne** : Room (`OGrinDatabase`) pour les profils, conversations, messages, réactions, vues, instantanés, blocages, Grins du jour et préférences ; DataStore (`SessionPreferencesStore`) pour la session et les surcharges de traduction par discussion.
+- **Backend optionnel (Supabase)** : `SupabaseRestClient` se connecte à Supabase Auth, PostgREST, RPC et Storage si `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY` sont configurés dans le panneau **Secrets** (ou `.env`). En l'absence de configuration ou hors ligne, l'application fonctionne localement avec des contacts et discussions de démonstration préchargés.
 
-## Build with Lovable
+## Fonctionnalités portées
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/ec031696-8e2d-4ac8-b365-14e0c3dba287).
+- **Authentification** : Connexion, création de compte avec validation du nom d'utilisateur (`^[a-zA-Z0-9_]{3,20}$`), réinitialisation du mot de passe.
+- **Discussions** : Recherche de discussions et de nouveaux contacts, badges de messages non lus (`99+`), épinglage/archivage/sourdine, file d'envoi hors-ligne automatique, traduction automatique globale ou par conversation, menu d'actions par message (réactions emoji, lecture vocale TTS, suppression pour moi / pour tous, copie), verrouillage des suppressions par l'administrateur, messages éphémères configurables, pièces jointes (galerie, documents jusqu'à 50 Mo, instantanés à vue unique, enregistrement vocal).
+- **Grin du jour** : Barre horizontale et grille dédiée, visionneuse plein écran avec progression automatique, réactions animées, réponse privée directe, liste des vues et réactions, compositeur texte (couleurs, stickers) et photo/vidéo, réglages de confidentialité (`contacts`, `except`, `only`).
+- **Réglages complets (11 sections)** : Profil + avatar, Compte (e-mail, mot de passe, suppression en 2 étapes), Confidentialité & sécurité (visibilité, éphémères par défaut, blocages, 2FA TOTP), Notifications (permission Android, sonneries, vibrations), Apparence avec aperçu en direct, Discussions et stockage (export/restauration d'archive JSON, fichiers envoyés, auto-téléchargement), Appels (vérification micro/caméra et état explicite des services non connectés), Accessibilité (taille de texte, contraste renforcé, réduction des animations, lecture vocale TTS), Fonctionnalités avancées, Aide et assistance, Déconnexion.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+## Configuration
 
-## Lien de validation des inscriptions
-
-Les e-mails de confirmation renvoient par défaut vers `https://ogrin.mity.rest/`.
-Pour choisir une autre adresse, définir la variable publique `VITE_SIGNUP_REDIRECT_URL`.
-Ajouter également cette adresse, terminée par `/**`, dans **More → Users → Auth settings → Advanced → Redirect URLs**.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
-
-## Badges numériques PWA
-
-Le compteur est calculé à partir des messages existants : reçus, non lus, non masqués, non supprimés, non expirés et hors messages système. Une version par compte évite qu’un ancien Push rétablisse un badge erroné. Les lectures, suppressions et le bouton **Marquer comme non lu** synchronisent les sessions.
-
-- **Application ouverte :** mise à jour par événement privé en temps réel ; les échecs réseau ne remplacent pas le dernier total confirmé par zéro.
-- **Application fermée :** le traitement Push sécurisé existant regroupe le dernier total par appareil chaque minute, avec le délai supplémentaire éventuellement imposé par le système. Chaque appareil doit avoir activé les notifications. Les appareils déjà abonnés récupèrent le nouveau worker à leur prochaine ouverture.
-- **iPhone/iPad :** iOS/iPadOS 16.4 minimum, application ajoutée à l’écran d’accueil, ouverte depuis son icône, et notifications/pastilles autorisées dans les réglages système.
-- **Android :** Chrome ne prend pas en charge le contrôle numérique de l’icône par la Badging API ; le lanceur affiche une pastille ou un compteur à partir des notifications. Ce compteur n’est pas garanti égal au nombre de messages. Le total exact et « 99+ » restent dans l’application.
-- **Windows/macOS :** badge natif des applications installées depuis les navigateurs compatibles Chrome/Edge. Les autres navigateurs/systèmes conservent les compteurs dans Discussions et la navigation.
-- **« 99+ » :** la Badging API reçoit le total exact ; elle accepte un nombre et non ce texte. Seul le système choisit le rendu du badge natif.
-- **Contraintes Push :** une PWA ne dispose pas de Push silencieux garanti. Le worker utilise un seul résumé remplaçable ; une synchronisation application fermée peut donc afficher une notification silencieuse, y compris « Tous vos messages ont été lus ». « Ne pas déranger » suspend les envois ; le compteur se resynchronise à la réouverture. Les discussions muettes ne produisent pas de son/vibration du résumé, mais leur total reste compté.
-- **Confidentialité :** le worker ne conserve que l’identifiant lié à l’appareil, la version et le dernier total ; aucun jeton ni contenu de message. La déconnexion efface la liaison, les alertes et le badge, et désabonne l’appareil.
-- **Son/vibration :** le système garde le dernier mot ; une notification Web silencieuse ne peut pas demander une vibration en même temps. La préférence sans son est prioritaire pour éviter un refus de notification.
-
-Références : [Badging API et Android](https://developer.chrome.com/docs/capabilities/web-apis/badging-api), [Badges iOS](https://webkit.org/blog/14112/badging-for-home-screen-web-apps/).
-
-### Vérifications
-
-Tests automatisés du worker : total exact au-delà de 99, arrière-plan/fermeture, regroupement, lectures, suppression du badge à zéro, doublons et versions anciennes, redémarrage du worker, changement de compte et déconnexion.
-
-Parcours connecté vérifié entre deux comptes temporaires : réception de deux messages envoyés dans l’interface, suppression d’un non-lu, lecture de tous, marquage non lu dans l’interface, lecture depuis une seconde session, déconnexion/reconnexion et réglages à 431 px. Les appels Badging ont été instrumentés dans le navigateur de test : cela vérifie les valeurs transmises, pas l’apparence d’une icône système.
-
-**À vérifier après publication sur des appareils physiques :** installation Android/iOS, réception Push réelle en arrière-plan et application fermée, rendu du badge natif, autorisations de pastilles et restrictions d’économie d’énergie. Le navigateur automatisé ne peut pas confirmer ces comportements système ; aucun résultat de test physique n’est revendiqué.
+Pour connecter un projet Supabase, renseignez `SUPABASE_URL` et `SUPABASE_PUBLISHABLE_KEY` dans les Secrets du projet (voir `.env.example`).

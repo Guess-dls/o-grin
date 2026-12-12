@@ -1,0 +1,6 @@
+{
+  "name": "O'Grin",
+  "description": "Messagerie privée et Grins du jour éphémères avec vos proches.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
